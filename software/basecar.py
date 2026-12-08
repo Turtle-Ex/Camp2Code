@@ -88,26 +88,26 @@ class basecar:
 
         if self._speed < 0:
             self.backwheels.backward()
-            print("Fahrtrichtung Rückwärts")
+#            print("Fahrtrichtung Rückwärts")
         elif self._speed > 0:
             self.backwheels.forward()
-            print("Fahrtrichtung Vorwärts")
+#            print("Fahrtrichtung Vorwärts")
         else:
             self.backwheels.stop()
-            print("Stop")
+#            print("Stillstand")
 
         self.backwheels.speed = abs(self._speed)
 
     @property
     def direction(self):
         if self._speed < 0:
-            print("Fahrtrichtung Rückwärts")
+            print("-1: Fahrtrichtung Rückwärts")
             return -1
         elif self._speed > 0:
-            print("Fahrtrichtung Vorwärts")
+            print("1: Fahrtrichtung Vorwärts")
             return 1
         else:
-            print("Stop")
+            print("0: Stillstand")
             return 0
 
     # def drive()
@@ -124,7 +124,10 @@ car = basecar()
 # car.steering_angle = 90
 
 car.speed = -30
+car.direction
 time.sleep(5)
 car.speed = 50
+car.direction
 time.sleep(2)
 car.speed = 0
+car.direction
