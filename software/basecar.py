@@ -104,6 +104,7 @@ class basecar:
             print("Fahrtrichtung Rückwärts")
             return -1
         elif self._speed > 0:
+            print("Fahrtrichtung Vorwärts")
             return 1
         else:
             print("Stop")
