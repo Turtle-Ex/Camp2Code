@@ -98,7 +98,16 @@ class basecar:
 
         self.backwheels.speed = abs(self._speed)
 
-    # @property direction
+    @property
+    def direction(self):
+        if self._speed < 0:
+            print("Fahrtrichtung Rückwärts")
+            return -1
+        elif self._speed > 0:
+            return 1
+        else:
+            print("Stop")
+            return 0
 
     # def drive()
 
