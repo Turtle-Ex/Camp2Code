@@ -42,6 +42,8 @@ from basisklassen import FrontWheels, BackWheels
 
 STEERING_ANGLE_MIN = 45
 STEERING_ANGLE_MAX = 135
+SPEED_MIN = -100
+SPEED_MAX = 100
 
 class basecar:
     def __init__(self): 
@@ -68,6 +70,33 @@ class basecar:
         self.frontwheels.turn(self._steering_angle)
 
     # @property speed
+    @property
+    def speed(self):
+        return self._speed
+
+    @speed.setter
+    def speed(self, speed):
+
+        if speed < SPEED_MIN:
+            self._speed = SPEED_MIN
+        elif speed > SPEED_MAX:
+            self._speed = SPEED_MAX
+        else:
+            self._speed = speed
+
+        print(f"aktueller Geschwindigkeit: {self._speed}")
+
+        if self._speed < 0:
+            self.backwheels.backward()
+            print("Fahrtrichtung Rückwärts")
+        elif self._speed > 0:
+            self.backwheels.forward()
+            print("Fahrtrichtung Vorwärts")
+        else:
+            self.backwheels.stop()
+            print("Stop")
+
+        self.backwheels.speed = abs(self._speed)
 
     # @property direction
 
@@ -76,11 +105,16 @@ class basecar:
     # def stop()
 
 car = basecar()
-car.steering_angle = 50
-time.sleep(5)
-car.steering_angle = 20
-time.sleep(5)
-car.steering_angle = 150
-time.sleep(5)
-car.steering_angle = 90
+# car.steering_angle = 50
+# time.sleep(5)
+# car.steering_angle = 20
+# time.sleep(5)
+# car.steering_angle = 150
+# time.sleep(5)
+# car.steering_angle = 90
 
+car.speed = -30
+time.sleep(5)
+car.speed = 50
+time.sleep(2)
+car.speed = 0
