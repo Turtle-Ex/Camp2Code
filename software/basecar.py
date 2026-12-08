@@ -7,3 +7,4 @@
 # ...
 print("Hello World!")
 print("Hello, Team!")
+print("Hello we need pause")
