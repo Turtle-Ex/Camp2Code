@@ -65,11 +65,11 @@ def main(modus):
         print('Der Servomotor wird nach rechts und links bewegt und dann auf geradeus ausgerichtet.')
         car = basecar()
         car.drive(90, 40)
-        time.sleep(1)
+        time.sleep(2)
         car.stop()
         time.sleep(1)
         car.drive(speed=-40)
-        time.sleep(3)
+        time.sleep(2)
         car.stop()
 
     # if modus == 1:

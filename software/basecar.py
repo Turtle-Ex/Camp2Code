@@ -37,18 +37,45 @@ Anforderungen:
     Werte liefern. Dies muss unabhängig von der Verwendungsgeschichte einer korrekten
     Instanz gewährleistet sein.
 '''
+import os
 import time
 from basisklassen import FrontWheels, BackWheels
+import json
 
 STEERING_ANGLE_MIN = 45
 STEERING_ANGLE_MAX = 135
 SPEED_MIN = -100
 SPEED_MAX = 100
 
+pwd = os.path.join(os.path.dirname(__file__), "config.json")
+
 class basecar:
     def __init__(self): 
-        self._frontwheels = FrontWheels()
-        self._backwheels = BackWheels()
+        # self._frontwheels = FrontWheels()
+        # self._backwheels = BackWheels()
+
+        try:
+            with open(pwd, "r") as f:
+                data = json.load(f)
+                turning_offset = data["turning_offset"]
+                forward_A = data["forward_A"]
+                forward_B = data["forward_B"]
+                print("Daten in config.json:")
+                print(" - Turning Offset: ", turning_offset)
+                print(" - Forward A: ", forward_A)
+                print(" - Forward B: ", forward_B)
+        except:
+            print("Keine geeignete Datei config.json gefunden!")
+        else:
+            print("Test der Vorderräder:")
+            # x = input(' Drücken Sie ENTER zum Start.')
+            self._frontwheels = FrontWheels(turning_offset=turning_offset)
+            # self._frontwheels.test()
+            time.sleep(0.5)
+            # print("Test der Hinterräder:")
+            # x = input(' ACHTUNG! Das Auto wird ein Stück fahren!\n Drücken Sie ENTER zum Start.')
+            self._backwheels = BackWheels(forward_A=forward_A, forward_B=forward_B)
+            # self._backwheels.test()
 
 
     # @property steering_angle
