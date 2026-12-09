@@ -16,6 +16,8 @@ Anforderungen:
 
 import click
 import time
+import random
+import threading
 
 from basecar import basecar
 from soniccar import SonicCar
@@ -36,9 +38,8 @@ def main(modus):
         0: '',
         1: 'Fahrmodus 1 ‑ Vorwärts und Rückwärts',
         2: 'Fahrmodus 2 ‑ Kreisfahrt mit maximalem Lenkwinkel',
-        # 2: 'Test Vorderräder - Lenkung / Klasse: Front_Wheels',
-        3: 'Test SonicCar - Ultraschallsensor / Klasse: Ultrasonic',
-        # 4: 'Test Infrarotmodul / Klasse: Infrared',
+        3: 'Fahrmodus 3 ‑ Vorwärtsfahrt bis Hindernis',
+        4: 'Fahrmodus 4 ‑ Erkundungstour',
         # 5: 'Test Hinter- und Vorderräder unter Verwendung der Konfigurationen in config.json',
     }
 
@@ -71,15 +72,6 @@ def main(modus):
         car.drive(speed=-40)
         time.sleep(2)
         car.stop()
-
-    # if modus == 1:
-    #     x = input('ACHTUNG! Das Auto wird ein Stück fahren!\n Drücken Sie ENTER zum Start.')
-    #     print('Test Hinterräder')
-    #     if x == '':
-    #         bw = BackWheels()
-    #         bw.test()
-    #     else:
-    #         print('Abbruch.')
 
     if modus == 2:
         print('Erste Hälfte.')
@@ -136,9 +128,6 @@ def main(modus):
         car.stop()
         time.sleep(1)
 
-    #     fw = FrontWheels()
-    #     fw.test()
-
     if modus == 3:
         print('Test Ultrasonic')
         car = SonicCar()
@@ -159,10 +148,28 @@ def main(modus):
 
 
         
-    # if modus == 4:
-    #     print('Test Infrared')
-    #     irm = Infrared()
-    #     irm.test()
+    if modus == 4:
+        print('Erkundungstour:')
+        car = SonicCar()
+
+        while True:
+            if car.get_distance() > 20 or car.get_distance() < 0:
+                random_angle = random.randint(45, 135)
+                random_speed = random.randint(20, 40)
+                car.drive(random_angle, random_speed)
+                time.sleep(0.5)
+                
+
+                if car.get_distance() < 0:
+                    unit = "error"
+                else:
+                    unit = "cm"
+                print (f"Distance: {car.get_distance()} {unit}")
+            else:
+                print("Hindernis erkannt")
+                car.stop()  
+                car.drive(135, -40)
+                time.sleep(3)
     
     # if modus == 5:
     #     try:
