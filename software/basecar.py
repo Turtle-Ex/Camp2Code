@@ -132,5 +132,5 @@ time.sleep(5)
 car.speed = 50
 car.direction
 time.sleep(2)
-car.stop
+car.stop()
 car.direction
