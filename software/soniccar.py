@@ -1,0 +1,14 @@
+# Klasse ‑ SonicCar: 
+# Eine Klasse SonicCar soll die Eigenschaften der Klasse BaseCar erben und zusätzlich den Zugriff auf den Ultraschallsensor ermöglichen.
+# Dazu soll in SonicCar eine Methode get_distance implementiert werden, welche den Wert des Ultraschallsensors abfragt und zurückgibt.
+# Gestalten Sie die Klasse derart, dass mittels einer Instanz von SonicCar folgende Fahrmodi mittels Methodenaufruf gestartet werden können.
+# 
+# • Fahrmodus 3 ‑ Vorwärtsfahrt bis Hindernis: Fahren bis ein Hindernis im Weg ist und dann stoppen.
+# • Fahrmodus 4 ‑ Erkundungstour: Das Auto soll bei freier Fahrt die Fahrrichtung, und optional auch die Geschwindigkeit, variieren.
+# Im Falle eines Hindernisses soll das Auto die Fahrrichtung ändern und die Fahrt dann fortsetzen.
+# Zur Änderung der Fahrrichtung ist dabei ein maximaler Lenkwinkel einzuschlagen und rückwärts zu fahren.
+# Als Ergebnis soll das Auto den hindernsfreien Raum “erkunden”. Die genaue Gestaltung obliegt Ihnen.
+
+# Während dieser Fahrten sollen Daten aufgezeichnet werden, sodass diese nach der Fahrt von der Instanz abgefragt werden und beispielsweise gespeichert oder
+# anderweitig verarbeitet werden können. Diese Daten beschreiben den Status des Autos (Geschwindigkeit, Fahrtrichtung, Lenkwinkel) und die Daten des Ultraschallsensors.
+# Die Aufzeichnung/Speicherung der Daten soll für jede Steueranwesiung geschehen und somit die Fahr bzw. deren Steuerung protokolieren.
