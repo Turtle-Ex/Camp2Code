@@ -28,5 +28,5 @@ class SonicCar(basecar):
         distance = self._ultrasonic_sensor.distance()
         return distance
  
-car = SonicCar()
-print (f"Distance: {car.get_distance()} cm")
+# car = SonicCar()
+# print (f"Distance: {car.get_distance()} cm")

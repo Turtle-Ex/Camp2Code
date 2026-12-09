@@ -18,6 +18,8 @@ import click
 import time
 
 from basecar import basecar
+from soniccar import SonicCar
+
 
 
 @click.command()
@@ -35,7 +37,7 @@ def main(modus):
         1: 'Fahrmodus 1 ‑ Vorwärts und Rückwärts',
         2: 'Fahrmodus 2 ‑ Kreisfahrt mit maximalem Lenkwinkel',
         # 2: 'Test Vorderräder - Lenkung / Klasse: Front_Wheels',
-        # 3: 'Test Ultraschallmodul / Klasse: Ultrasonic',
+        3: 'Test SonicCar - Ultraschallsensor / Klasse: Ultrasonic',
         # 4: 'Test Infrarotmodul / Klasse: Infrared',
         # 5: 'Test Hinter- und Vorderräder unter Verwendung der Konfigurationen in config.json',
     }
@@ -137,11 +139,21 @@ def main(modus):
     #     fw = FrontWheels()
     #     fw.test()
 
-    # if modus == 3:
-    #     print('Test Ultrasonic')
-    #     usm = Ultrasonic()
-    #     usm.test()
+    if modus == 3:
+        print('Test Ultrasonic')
+        car = SonicCar()
+        car.get_distance()
+        print (f"Distance: {car.get_distance()} cm")
 
+        while car.get_distance() > 20:
+            car.drive(speed=40)
+            time.sleep(0.5)
+            print (f"Distance: {car.get_distance()} cm")
+        car.stop()
+
+
+
+        
     # if modus == 4:
     #     print('Test Infrared')
     #     irm = Infrared()
