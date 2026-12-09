@@ -143,12 +143,17 @@ def main(modus):
         print('Test Ultrasonic')
         car = SonicCar()
         car.get_distance()
-        print (f"Distance: {car.get_distance()} cm")
+        # print (f"Distance: {car.get_distance()} cm")
 
-        while car.get_distance() > 20:
-            car.drive(speed=40)
+        while car.get_distance() > 50 or car.get_distance() < 0:
+            car.drive(90, 40)
             time.sleep(0.5)
-            print (f"Distance: {car.get_distance()} cm")
+
+            if car.get_distance() < 0:
+                unit = "error"
+            else:
+                unit = "cm"
+            print (f"Distance: {car.get_distance()} {unit}")
         car.stop()
 
 
