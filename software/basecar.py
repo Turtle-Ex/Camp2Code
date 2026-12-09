@@ -116,20 +116,20 @@ class basecar:
         if steering_angle is not None:
             self.steering_angle = steering_angle
             self._frontwheels.turn(steering_angle)
-            time.sleep(2)
+            time.sleep(0.5)
 
         if speed is not None:
             self.speed = speed
             if speed > 0:
-                print(f"Driving forward at speed: {speed}")
+                # print(f"Driving forward at speed: {speed}")
                 self._backwheels.forward()
                 #time.sleep(5)
                 #self._backwheels.stop()
             elif speed < 0:
-                print(f"Driving backward at speed: {speed}")
+                # print(f"Driving backward at speed: {speed}")
                 self._backwheels.backward()
             else:
-                print(f"Car is stationary.")
+                # print(f"Car is stationary.")
                 self._backwheels.stop()
 
         self._backwheels.speed = abs(self._speed)

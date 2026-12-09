@@ -63,7 +63,7 @@ def main(modus):
         print('Der Servomotor wird nach rechts und links bewegt und dann auf geradeus ausgerichtet.')
         car = basecar()
         car.drive(90, 40)
-        time.sleep(3)
+        time.sleep(1)
         car.stop()
         time.sleep(1)
         car.drive(speed=-40)
@@ -80,8 +80,60 @@ def main(modus):
     #         print('Abbruch.')
 
     if modus == 2:
-        print(type(modus_list))
-        print(modus_list)
+        print('Erste Hälfte.')
+        car = basecar()
+
+        print("Fährt 1 Sekunde geradeaus vorwärts")
+        car.drive(90, 40)
+        time.sleep(1)
+        car.stop()
+        time.sleep(1)
+
+        print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Uhrzeigersinn")
+        car.drive(135, 40)
+        time.sleep(8)
+        car.stop()
+        time.sleep(1)
+
+        print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
+        car.drive(speed=-40)
+        time.sleep(8)
+        car.stop()
+        time.sleep(1)
+
+        print("Fährt 1 Sekunde geradeaus rückwärts")
+        car.drive(90, -40)
+        time.sleep(1)
+        car.stop()
+        time.sleep(1)
+
+
+        print('Zweite Hälfte.')
+
+        print("Fährt 1 Sekunde geradeaus vorwärts")
+        car.drive(90, 40)
+        time.sleep(1)
+        car.stop()
+        time.sleep(1)
+
+        print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
+        car.drive(45, 40)
+        time.sleep(8)
+        car.stop()
+        time.sleep(1)
+        
+        print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
+        car.drive(speed=-40)
+        time.sleep(8)
+        car.stop()
+        time.sleep(1)
+
+        print("Fährt 1 Sekunde geradeaus rückwärts")
+        car.drive(90, -40)
+        time.sleep(1)
+        car.stop()
+        time.sleep(1)
+
     #     fw = FrontWheels()
     #     fw.test()
 
