@@ -1,0 +1,123 @@
+'''
+Anforderungen:
+• Fahrmodus 1 
+    ‑ Vorwärts und Rückwärts: Das Auto fährt mit langsamer Geschwindigkeit
+    etwa 3 Sekunden geradeaus, stoppt für etwa 1 Sekunde und fährt dann etwa
+    3 Sekunden rückwärts.
+
+• Fahrmodus 2 
+    ‑ Kreisfahrt mit maximalem Lenkwinkel: Das Auto fährt 1 Sekunde
+    geradeaus, dann für 8 Sekunden mit maximalen Lenkwinkel im Uhrzeigersinn und
+    stoppt. Dann soll das Auto diesen Fahrplan in umgekehrter Weise abfahren und an
+    den Ausgangspunkt zurückkehren. Die Vorgehensweise soll für eine Fahrt im entgegengesetzten
+    Uhrzeigersinn wiederholt werden.
+'''
+
+
+import click
+import time
+
+from basecar import basecar
+
+
+@click.command()
+@click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
+def main(modus):
+    """Function for testing the base classes
+
+
+    Args:
+        modus (int): The mode that can be choosen by the user
+    """
+    print('-- DEMO BASISKLASSEN--------------------')
+    modi = {
+        0: '',
+        1: 'Fahrmodus 1 ‑ Vorwärts und Rückwärts',
+        2: 'Fahrmodus 2 ‑ Kreisfahrt mit maximalem Lenkwinkel',
+        # 2: 'Test Vorderräder - Lenkung / Klasse: Front_Wheels',
+        # 3: 'Test Ultraschallmodul / Klasse: Ultrasonic',
+        # 4: 'Test Infrarotmodul / Klasse: Infrared',
+        # 5: 'Test Hinter- und Vorderräder unter Verwendung der Konfigurationen in config.json',
+    }
+
+    if modus == None:
+        print('--' * 20)
+        print('Auswahl:')
+        for m in modi.keys():
+            if m == 0:
+                continue
+            print('{i} - {name}'.format(i=m, name=modi[m]))
+        print('--' * 20)
+
+    while modus == None:
+        try:
+            modus_list = list(modi.keys())
+            modus = int(input('Wähle  (Andere Taste für Abbruch): ? '))
+            modus = modus_list[modus]
+            break
+        except:
+            print('Getroffene Auswahl nicht möglich.')
+            quit()
+
+    if modus == 1:
+        print('Der Servomotor wird nach rechts und links bewegt und dann auf geradeus ausgerichtet.')
+        car = basecar()
+        car.drive(90, 40)
+        time.sleep(3)
+        car.stop()
+        time.sleep(1)
+        car.drive(speed=-40)
+        time.sleep(3)
+        car.stop()
+
+    # if modus == 1:
+    #     x = input('ACHTUNG! Das Auto wird ein Stück fahren!\n Drücken Sie ENTER zum Start.')
+    #     print('Test Hinterräder')
+    #     if x == '':
+    #         bw = BackWheels()
+    #         bw.test()
+    #     else:
+    #         print('Abbruch.')
+
+    if modus == 2:
+        print(type(modus_list))
+        print(modus_list)
+    #     fw = FrontWheels()
+    #     fw.test()
+
+    # if modus == 3:
+    #     print('Test Ultrasonic')
+    #     usm = Ultrasonic()
+    #     usm.test()
+
+    # if modus == 4:
+    #     print('Test Infrared')
+    #     irm = Infrared()
+    #     irm.test()
+    
+    # if modus == 5:
+    #     try:
+    #         with open("config.json", "r") as f:
+    #             data = json.load(f)
+    #             turning_offset = data["turning_offset"]
+    #             forward_A = data["forward_A"]
+    #             forward_B = data["forward_B"]
+    #             print("Daten in config.json:")
+    #             print(" - Turning Offset: ", turning_offset)
+    #             print(" - Forward A: ", forward_A)
+    #             print(" - Forward B: ", forward_B)
+    #     except:
+    #         print("Keine geeignete Datei config.json gefunden!")
+    #     else:
+    #         print("Test der Vorderräder:")
+    #         x = input(' Drücken Sie ENTER zum Start.')
+    #         fw = FrontWheels(turning_offset=turning_offset)
+    #         fw.test()
+    #         time.sleep(1)
+    #         print("Test der Hinterräder:")
+    #         x = input(' ACHTUNG! Das Auto wird ein Stück fahren!\n Drücken Sie ENTER zum Start.')
+    #         bw = BackWheels(forward_A=forward_A, forward_B=forward_B)
+    #         bw.test()
+
+if __name__ == '__main__':
+    main()

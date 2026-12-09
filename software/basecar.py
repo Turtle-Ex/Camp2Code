@@ -116,7 +116,7 @@ class basecar:
         if steering_angle is not None:
             self.steering_angle = steering_angle
             self._frontwheels.turn(steering_angle)
-            time.sleep(10)
+            time.sleep(2)
 
         if speed is not None:
             self.speed = speed
@@ -139,7 +139,7 @@ class basecar:
         self._speed = 0
         self._backwheels.stop()
 
-car = basecar()
+# car = basecar()
 # car.steering_angle = 50
 # time.sleep(5)
 # car.steering_angle = 20
@@ -157,6 +157,6 @@ car = basecar()
 # car.stop()
 # car.direction
 
-car.drive(50, 50)
-time.sleep(5)
-car.stop()
+# car.drive(90, 50)
+# time.sleep(5)
+# car.stop()
