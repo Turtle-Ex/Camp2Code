@@ -12,3 +12,21 @@
 # Während dieser Fahrten sollen Daten aufgezeichnet werden, sodass diese nach der Fahrt von der Instanz abgefragt werden und beispielsweise gespeichert oder
 # anderweitig verarbeitet werden können. Diese Daten beschreiben den Status des Autos (Geschwindigkeit, Fahrtrichtung, Lenkwinkel) und die Daten des Ultraschallsensors.
 # Die Aufzeichnung/Speicherung der Daten soll für jede Steueranwesiung geschehen und somit die Fahr bzw. deren Steuerung protokolieren.
+
+from basecar import basecar
+from basisklassen import Ultrasonic
+import time
+
+
+class SonicCar(basecar):
+    def __init__(self):
+        super().__init__()
+        self._ultrasonic_sensor = Ultrasonic()  # Initialize the ultrasonic sensor
+        
+    def get_distance(self):
+        # Get the distance from the ultrasonic sensor
+        distance = self._ultrasonic_sensor.distance()
+        return distance
+ 
+car = SonicCar()
+print (f"Distance: {car.get_distance()} cm")
