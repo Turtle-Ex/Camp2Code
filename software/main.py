@@ -11,18 +11,42 @@ Anforderungen:
     stoppt. Dann soll das Auto diesen Fahrplan in umgekehrter Weise abfahren und an
     den Ausgangspunkt zurückkehren. Die Vorgehensweise soll für eine Fahrt im entgegengesetzten
     Uhrzeigersinn wiederholt werden.
+
+• Fahrmodus 3 
+    ‑ Vorwärtsfahrt bis Hindernis: Fahren bis ein Hindernis im Weg ist
+    und dann stoppen.
+
+• Fahrmodus 4 
+    ‑ Erkundungstour: Das Auto soll bei freier Fahrt die Fahrrichtung,
+    und optional auch die Geschwindigkeit, variieren. Im Falle eines Hindernisses soll
+    das Auto die Fahrrichtung ändern und die Fahrt dann fortsetzen. Zur Änderung der
+    Fahrrichtung ist dabei ein maximaler Lenkwinkel einzuschlagen und rückwärts zu
+    fahren. Als Ergebnis soll das Auto den hindernsfreien Raum “erkunden”. Die genaue
+    Gestaltung obliegt Ihnen.
+
+    Während dieser Fahrten sollen Daten aufgezeichnet werden, sodass diese nach der
+    Fahrt von der Instanz abgefragt werden und beispielsweise gespeichert oder anderweitig
+    verarbeitet werden können. Diese Daten beschreiben den Status des Autos
+    (Geschwindigkeit, Fahrtrichtung, Lenkwinkel) und die Daten des Ultraschallsensors. Die
+    Aufzeichnung/Speicherung der Daten soll für jede Steueranwesiung geschehen und
+    somit die Fahr bzw. deren Steuerung protokolieren.
 '''
 
 
 import click
 import time
 import random
-import threading
+# import threading
 
 from basecar import basecar
 from soniccar import SonicCar
 
+# stop = False
 
+# def input_listener():
+#     global stop
+#     input("Drücke ENTER, um das Auto anzuhalten!\n")
+#     stop = True
 
 @click.command()
 @click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
@@ -146,30 +170,37 @@ def main(modus):
         car.stop()
 
 
-
-        
     if modus == 4:
         print('Erkundungstour:')
         car = SonicCar()
 
-        while True:
-            if car.get_distance() > 20 or car.get_distance() < 0:
-                random_angle = random.randint(45, 135)
-                random_speed = random.randint(20, 40)
-                car.drive(random_angle, random_speed)
-                time.sleep(0.5)
-                
+        # threading.Thread(target=input_listener, daemon=True).start()
 
-                if car.get_distance() < 0:
-                    unit = "error"
+        try:
+            while True:
+                if car.get_distance() > 20 or car.get_distance() < 0:
+                    random_angle = random.randint(45, 135)
+                    random_speed = random.randint(20, 40)
+                    car.drive(random_angle, random_speed)
+                    time.sleep(0.5)
+                    
+                    if car.get_distance() < 0:
+                        unit = "error"
+                    else:
+                        unit = "cm"
+                    print (f"Distance: {car.get_distance()} {unit}")
                 else:
-                    unit = "cm"
-                print (f"Distance: {car.get_distance()} {unit}")
-            else:
-                print("Hindernis erkannt")
-                car.stop()  
-                car.drive(135, -40)
-                time.sleep(3)
+                    print("Hindernis erkannt")
+                    car.stop()  
+                    car.drive(135, -40)
+                    time.sleep(3)
+
+        except KeyboardInterrupt:
+            print("Programm gestoppt")
+            
+        finally:
+            car.stop()
+            print("Auto angehalten!")
     
     # if modus == 5:
     #     try:
