@@ -114,7 +114,7 @@ class basecar:
     
 
     # def stop()
-    def stop(self, speed)
+    def stop(self):
         self.speed = 0
 
 car = basecar()
