@@ -111,8 +111,11 @@ class basecar:
             return 0
 
     # def drive()
+    
 
     # def stop()
+    def stop(self, speed)
+        self.speed = 0
 
 car = basecar()
 # car.steering_angle = 50
@@ -129,5 +132,5 @@ time.sleep(5)
 car.speed = 50
 car.direction
 time.sleep(2)
-car.speed = 0
+car.stop
 car.direction
