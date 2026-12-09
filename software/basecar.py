@@ -53,6 +53,11 @@ class basecar:
     def __init__(self): 
         # self._frontwheels = FrontWheels()
         # self._backwheels = BackWheels()
+        '''
+        BaseCar ist die Basisklasse für das Auto. Sie enthält die grundlegenden Eigenschaften und Methoden, die für die Steuerung des Autos erforderlich sind.
+        Die Klasse BaseCar soll die Eigenschaften der Klasse FrontWheels und BackWheels erben und zusätzlich die Properties steering_angle, speed und direction
+        sowie die Methoden drive() und stop() implementieren
+        '''
 
         try:
             with open(pwd, "r") as f:
