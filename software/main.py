@@ -80,6 +80,7 @@ def main(modus):
     }
 
     data = []
+    error = 0
 
     with open("messdaten.csv", "w", newline="") as file:    
         fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
@@ -176,6 +177,9 @@ def main(modus):
     if modus == 3:
         print('Vorwärtsfahrt bis Hindernis')
         car = SonicCar()
+        start_time = time.time()
+        print(f"start time: {start_time:.2f} seconds")
+
         car.get_distance()
         # print (f"Distance: {car.get_distance()} cm")
 
@@ -183,35 +187,60 @@ def main(modus):
         while car.get_distance() > 50 or car.get_distance() < 0:
             car.drive(90, 40)
             time.sleep(0.5)
-            save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
-
+            
             if car.get_distance() < 0:
-                unit = "error"
+                error += 1
+                if error > 3:
+                        car.stop()
+                        time.sleep(0.5)
+                print(f" Error-Count: {error}")
             else:
-                unit = "cm"
-            print (f"Distance: {car.get_distance()} {unit}")
+                error = 0
+                print (f"Distance: {car.get_distance()} cm")
+
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
         car.stop()
+
+        save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
+        end_time = time.time()
+        print(f"end time: {end_time:.2f} seconds")
+        elapsed_time = end_time - start_time
+
+        print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
 
     if modus == 4:
         print('Erkundungstour:')
         car = SonicCar()
+        start_time = time.time()
+        print(f"start time: {start_time:.2f} seconds")
+        
 
         # threading.Thread(target=input_listener, daemon=True).start()
-
+        
         try:
             while True:
-                if car.get_distance() > 20 or car.get_distance() < 0:
+                if car.get_distance() > 20:                         # or car.get_distance() < 0:
                     random_angle = random.randint(45, 135)
                     random_speed = random.randint(20, 40)
                     car.drive(random_angle, random_speed)
                     time.sleep(0.5)
                     
-                    if car.get_distance() < 0:
-                        unit = "error"
-                    else:
-                        unit = "cm"
-                    print (f"Distance: {car.get_distance()} {unit}")
+                    # if car.get_distance() < 0:
+                    #     unit = "error"
+                    # else:
+                    #     unit = "cm"
+
+                    print (f"Distance: {car.get_distance()} cm")
+                    error = 0
+
+                elif car.get_distance() < 0:
+                    error +=1                   
+                    if error > 3:
+                        car.stop()
+                        time.sleep(0.5)
+                    print(f" Error-Count: {error}")
+
                 else:
                     print("Hindernis erkannt")
                     car.stop()  
@@ -225,6 +254,12 @@ def main(modus):
             
         finally:
             car.stop()
+            car.steering_angle = 90
+            end_time = time.time()
+            print(f"end time: {end_time:.2f} seconds")
+            elapsed_time = end_time - start_time
+
+            print(f"Elapsed time: {elapsed_time:.2f} seconds")
             print("Auto angehalten!")
     
     # if modus == 5:
