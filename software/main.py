@@ -50,6 +50,21 @@ from soniccar import SonicCar
 #     stop = True
 
 def save_data(speed, direction, steering_angle, distance):
+    '''
+    Args:
+        speed (int): The speed of the car
+        direction (int): The direction of the car
+        steering_angle (int): The steering angle of the car
+        distance (int): The distance to the obstacle
+
+    Funktion zum Speichern der Messdaten in einer CSV-Datei.
+    Die Funktion nimmt die aktuellen Werte für Geschwindigkeit, Fahrtrichtung, Lenkwinkel und Abstand als Parameter entgegen und speichert diese in einer CSV-Datei namens "messdaten.csv".
+    Die CSV-Datei wird im Anhangsmodus geöffnet, sodass neue Daten an das Ende der Datei angehängt werden.
+    Die Spaltenüberschriften werden nur einmalig beim ersten Aufruf der Funktion geschrieben.
+    Die Funktion gibt ein Dictionary mit den gespeicherten Werten zurück.  
+    '''
+
+
     data_frame = {'Geschwindigkeit':speed, 'Fahrtrichtung': direction, 'Lenkwinkel': steering_angle, 'Abstand': distance}
     with open("messdaten.csv", "a", newline="") as file:    
             fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
@@ -184,6 +199,8 @@ def main(modus):
         # print (f"Distance: {car.get_distance()} cm")
 
 
+        ### Versetz den der while-Schleife in eine Funktion, die aufgerufen wird, um die Vorwärtsfahrt zu starten.
+
         while car.get_distance() > 50 or car.get_distance() < 0:
             car.drive(90, 40)
             time.sleep(0.5)
@@ -217,6 +234,8 @@ def main(modus):
         
 
         # threading.Thread(target=input_listener, daemon=True).start()
+
+        ### Versetz den der while-Schleife in eine Funktion, die aufgerufen wird, um die Erkundungstour zu starten.
         
         try:
             while True:
