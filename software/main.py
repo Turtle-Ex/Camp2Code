@@ -36,6 +36,7 @@ Anforderungen:
 import click
 import time
 import random
+import csv
 # import threading
 
 from basecar import basecar
@@ -48,16 +49,27 @@ from soniccar import SonicCar
 #     input("Drücke ENTER, um das Auto anzuhalten!\n")
 #     stop = True
 
+def save_data(speed, direction, steering_angle, distance):
+    # data_frame = {'Geschwindigkeit':speed, 'Fahrtrichtung': direction, 'Lenkwinkel': steering_angle, 'Abstand': distance}
+    
+    # # with open("messdaten.csv", "w", newline="") as file:    
+    # #     writer = csv.writer(file)
+    # writer.writerow(speed, direction, steering_angle, distance)
+    # return data_frame
+    pass
+    
+
+
 @click.command()
 @click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
 def main(modus):
-    """Function for testing the base classes
+    """Function for choosing driving mode
 
 
     Args:
         modus (int): The mode that can be choosen by the user
     """
-    print('-- DEMO BASISKLASSEN--------------------')
+    print('-- AUSWAHL FAHRMODUS--------------------')
     modi = {
         0: '',
         1: 'Fahrmodus 1 ‑ Vorwärts und Rückwärts',
@@ -66,6 +78,15 @@ def main(modus):
         4: 'Fahrmodus 4 ‑ Erkundungstour',
         # 5: 'Test Hinter- und Vorderräder unter Verwendung der Konfigurationen in config.json',
     }
+
+    data = []
+
+    with open("messdaten.csv", "w", newline="") as file:    
+            fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writeheader()
+            # writer = csv.writer(file)
+            # writer.writerow([ "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"])
 
     if modus == None:
         print('--' * 20)
@@ -87,7 +108,7 @@ def main(modus):
             quit()
 
     if modus == 1:
-        print('Der Servomotor wird nach rechts und links bewegt und dann auf geradeus ausgerichtet.')
+        print('Das Fahrzeug fährt für 3sek vorwärts, stoppt dann 1sek und fährt wieder 3sek rückwärts')
         car = basecar()
         car.drive(90, 40)
         time.sleep(2)
@@ -161,6 +182,9 @@ def main(modus):
         while car.get_distance() > 50 or car.get_distance() < 0:
             car.drive(90, 40)
             time.sleep(0.5)
+            # data.append(save_data(car.speed, car.direction, car.steering_angle, car.get_distance))
+            with open('names.csv', 'w', newline='') as file:
+                writer.writerow([car.speed, car.direction, car.steering_angle, car.get_distance])
 
             if car.get_distance() < 0:
                 unit = "error"
