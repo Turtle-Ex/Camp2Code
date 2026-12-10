@@ -37,7 +37,8 @@ import click
 import time
 import random
 import csv
-# import threading
+import pandas as pd
+import numpy
 
 from basecar import basecar
 from soniccar import SonicCar
@@ -65,15 +66,47 @@ def save_data(speed, direction, steering_angle, distance):
     '''
 
 
-    data_frame = {'Geschwindigkeit':speed, 'Fahrtrichtung': direction, 'Lenkwinkel': steering_angle, 'Abstand': distance}
     with open("messdaten.csv", "a", newline="") as file:    
-            fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
-            writer = csv.DictWriter(file, fieldnames=fieldnames)
-            writer.writerow({"Geschwindigkeit": speed, "Fahrtrichtung": direction, "Lenkwinkel": steering_angle, "Abstand": distance})
-    return data_frame
+        fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writerow({"Geschwindigkeit": speed, "Fahrtrichtung": direction, "Lenkwinkel": steering_angle, "Abstand": distance})
+    
+def calculate_data(start_time, end_time):
+    '''
+    Args:
+        start_time: Startzeitpunkt von der Fahrt
+        end_time: Endzeitpunkt von der Fahrt
+        average_speed: Durchschnittgeschwindigkeit
+        distance: Gesamtfahrtstrecke
+
+    Funktion berechnet die gesamte Fahrtzeit von einem Durchgang und die gesamte Fahrtstrecke
+    '''    
+    elapsed_time = end_time - start_time
+
+    # with open('messdaten.csv', newline='') as file2:
+    #     reader = csv.DictReader(file2)
+    #     average_speed = 0
+    #     for row in reader:
+    #         print(row['Geschwindigkeit'])
+
+    df = pd.read_csv("messdaten.csv")
+    mittelwert = abs(df["Geschwindigkeit"]).mean()
+    print(mittelwert)
 
     
 
+    total_distance = elapsed_time * mittelwert
+    wert = total_distance.item()
+    print(elapsed_time)
+    return elapsed_time, wert
+    
+
+    # with open("fahrtendaten.csv", "a", newline="") as file3:
+    #     fieldnames = ["Fahrtzeit", "Fahrtstrecke"]
+    #     writer = csv.DictWriter(file2, fieldnames=fieldnames)
+    #     writer.writerow({"Fahrtzeit": time.time(), "Fahrtstrecke": distance})
+        
+    
 
 @click.command()
 @click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
@@ -97,7 +130,7 @@ def main(modus):
     data = []
     error = 0
 
-    with open("messdaten.csv", "w", newline="") as file:    
+    with open("messdaten.csv", "a", newline="") as file:    
         fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
         writer = csv.DictWriter(file, fieldnames=fieldnames)
         writer.writeheader()
@@ -277,8 +310,13 @@ def main(modus):
             end_time = time.time()
             print(f"end time: {end_time:.2f} seconds")
             elapsed_time = end_time - start_time
-
             print(f"Elapsed time: {elapsed_time:.2f} seconds")
+
+            print(calculate_data(start_time, end_time))
+            
+
+            
+            
             print("Auto angehalten!")
     
     # if modus == 5:

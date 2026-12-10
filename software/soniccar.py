@@ -22,6 +22,12 @@ class SonicCar(basecar):
     def __init__(self):
         super().__init__()
         self._ultrasonic_sensor = Ultrasonic()  # Initialize the ultrasonic sensor
+
+    '''
+    SonicCar ist eine Unterklasse von BaseCar und erweitert die Funktionalität um den Zugriff auf den Ultraschallsensor.
+    Die Klasse SonicCar erbt die Eigenschaften und Methoden der Klasse BaseCar und fügt die Methode get_distance hinzu, um den Abstand, der durch die Ultraschal zurückgeliefert wird, zurückzugeben.
+    Diese Methode kann verwendet werden, um die Entfernung zum nächsten Hindernis zu ermitteln.
+    '''
         
     def get_distance(self):
         # Get the distance from the ultrasonic sensor

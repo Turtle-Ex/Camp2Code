@@ -144,6 +144,16 @@ class basecar:
 
     # def drive()
     def drive(self, steering_angle=None, speed=None):
+
+        '''
+        Args:
+            steering_angle (int, optional): Der gewünschte Lenkwinkel. Defaults to None.
+            speed (int, optional): Die gewünschte Geschwindigkeit. Defaults to None.
+
+        Die Methode drive() ermöglicht das Setzen von Geschwindigkeit und Lenkwinkel des Autos.
+        Falls nur ein Parameter gesetzt wird, bleibt der andere Parameter unverändert.
+        Die Methode verwendet die Properties steering_angle und speed, um die Werte zu setzen.
+        '''
        
         if steering_angle is not None:
             self.steering_angle = steering_angle
@@ -168,6 +178,11 @@ class basecar:
 
     # def stop()
     def stop(self):
+
+        '''
+        Die Methode stop() setzt die Geschwindigkeit des Autos auf Null und stoppt die Hinterräder.
+        '''
+        
         self._speed = 0
         self._backwheels.stop()
 
