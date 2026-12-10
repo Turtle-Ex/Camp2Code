@@ -50,13 +50,13 @@ from soniccar import SonicCar
 #     stop = True
 
 def save_data(speed, direction, steering_angle, distance):
-    # data_frame = {'Geschwindigkeit':speed, 'Fahrtrichtung': direction, 'Lenkwinkel': steering_angle, 'Abstand': distance}
-    
-    # # with open("messdaten.csv", "w", newline="") as file:    
-    # #     writer = csv.writer(file)
-    # writer.writerow(speed, direction, steering_angle, distance)
-    # return data_frame
-    pass
+    data_frame = {'Geschwindigkeit':speed, 'Fahrtrichtung': direction, 'Lenkwinkel': steering_angle, 'Abstand': distance}
+    with open("messdaten.csv", "a", newline="") as file:    
+            fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+            writer = csv.DictWriter(file, fieldnames=fieldnames)
+            writer.writerow({"Geschwindigkeit": speed, "Fahrtrichtung": direction, "Lenkwinkel": steering_angle, "Abstand": distance})
+    return data_frame
+
     
 
 
@@ -82,11 +82,11 @@ def main(modus):
     data = []
 
     with open("messdaten.csv", "w", newline="") as file:    
-            fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
-            writer = csv.DictWriter(file, fieldnames=fieldnames)
-            writer.writeheader()
-            # writer = csv.writer(file)
-            # writer.writerow([ "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"])
+        fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+        writer = csv.DictWriter(file, fieldnames=fieldnames)
+        writer.writeheader()
+        # writer = csv.writer(file)
+    #     # writer.writerow([ "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"])
 
     if modus == None:
         print('--' * 20)
@@ -174,17 +174,16 @@ def main(modus):
         time.sleep(1)
 
     if modus == 3:
-        print('Test Ultrasonic')
+        print('Vorwärtsfahrt bis Hindernis')
         car = SonicCar()
         car.get_distance()
         # print (f"Distance: {car.get_distance()} cm")
 
+
         while car.get_distance() > 50 or car.get_distance() < 0:
             car.drive(90, 40)
             time.sleep(0.5)
-            # data.append(save_data(car.speed, car.direction, car.steering_angle, car.get_distance))
-            with open('names.csv', 'w', newline='') as file:
-                writer.writerow([car.speed, car.direction, car.steering_angle, car.get_distance])
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
 
             if car.get_distance() < 0:
                 unit = "error"
@@ -218,6 +217,8 @@ def main(modus):
                     car.stop()  
                     car.drive(135, -40)
                     time.sleep(3)
+
+                save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
 
         except KeyboardInterrupt:
             print("Programm gestoppt")
