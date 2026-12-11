@@ -100,18 +100,26 @@ def calculate_data(start_time, end_time):
     Funktion berechnet die gesamte Fahrtzeit von einem Durchgang und die gesamte Fahrtstrecke
     '''    
     
-    fahrtzeit = end_time - start_time
+    driving_time = end_time - start_time
 
     df = pd.read_csv("messdaten.csv")
-    mittelwert = abs(df["Geschwindigkeit"]).mean()
-    print(mittelwert)
+    mean_speed = abs(df["Geschwindigkeit"]).mean()
+    min_speed = abs(df["Geschwindigkeit"]).min()
+    max_speed = abs(df["Geschwindigkeit"]).max()
+    print(mean_speed)
 
     
 
-    total_distance = fahrtzeit * mittelwert
-    fahrtstrecke = total_distance.item()
-    print(fahrtzeit)
-    return fahrtzeit, fahrtstrecke
+    total_distance = driving_time * mean_speed
+    driving_distance = total_distance.item()
+    print(driving_time)
+
+    with open("fahrdaten.csv", mode="w", newline="", encoding="utf-8") as datei:
+        writer = csv.writer(datei, delimiter=",")
+        writer.writerow(["max_speed", "min_speed", "mean_speed", "driving_distance", "driving_time"])
+        writer.writerow([max_speed, min_speed, mean_speed, driving_distance, driving_time])
+
+    return driving_time, driving_distance
 
 
     
