@@ -40,6 +40,8 @@ import csv
 import pandas as pd
 
 
+
+from datetime import datetime
 from basecar import basecar
 from soniccar import SonicCar
 
@@ -53,7 +55,7 @@ from soniccar import SonicCar
 
 
 DATEINAME = "messdaten.csv"
-SPALTEN = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+SPALTEN = ["Zeit", "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
 
 # if not os.path.exists(DATEINAME):
 #     with open(DATEINAME, mode="w", newline="", encoding="utf-8") as datei:
@@ -69,15 +71,18 @@ def save_data(speed, direction, steering_angle, distance):
         steering_angle (int): The steering angle of the car
         distance (int): The distance to the obstacle
 
+
     Funktion zum Speichern der Messdaten in einer CSV-Datei.
     Die Funktion nimmt die aktuellen Werte für Geschwindigkeit, Fahrtrichtung, Lenkwinkel und Abstand als Parameter entgegen und speichert diese in einer CSV-Datei namens "messdaten.csv".
     Die CSV-Datei wird im Anhangsmodus geöffnet, sodass neue Daten an das Ende der Datei angehängt werden.
     Die Spaltenüberschriften werden nur einmalig beim ersten Aufruf der Funktion geschrieben.
     Die Funktion gibt ein Dictionary mit den gespeicherten Werten zurück.  
     '''
+    
+    zeit = datetime.now()
     with open(DATEINAME, mode="a", newline="", encoding="utf-8") as datei:
         writer = csv.writer(datei, delimiter=",")
-        writer.writerow([speed, direction, steering_angle, distance])
+        writer.writerow([zeit, speed, direction, steering_angle, distance])
 
 
 
