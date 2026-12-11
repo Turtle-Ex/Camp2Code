@@ -32,13 +32,13 @@ Anforderungen:
     somit die Fahr bzw. deren Steuerung protokolieren.
 '''
 
-
+import os
 import click
 import time
 import random
 import csv
 import pandas as pd
-import numpy
+
 
 from basecar import basecar
 from soniccar import SonicCar
@@ -49,6 +49,17 @@ from soniccar import SonicCar
 #     global stop
 #     input("Drücke ENTER, um das Auto anzuhalten!\n")
 #     stop = True
+
+
+
+DATEINAME = "messdaten.csv"
+SPALTEN = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+
+# if not os.path.exists(DATEINAME):
+#     with open(DATEINAME, mode="w", newline="", encoding="utf-8") as datei:
+#         writer = csv.writer(datei, delimiter=",")
+#         writer.writerow(SPALTEN)
+
 
 def save_data(speed, direction, steering_angle, distance):
     '''
@@ -64,30 +75,27 @@ def save_data(speed, direction, steering_angle, distance):
     Die Spaltenüberschriften werden nur einmalig beim ersten Aufruf der Funktion geschrieben.
     Die Funktion gibt ein Dictionary mit den gespeicherten Werten zurück.  
     '''
+    with open(DATEINAME, mode="a", newline="", encoding="utf-8") as datei:
+        writer = csv.writer(datei, delimiter=",")
+        writer.writerow([speed, direction, steering_angle, distance])
 
 
-    with open("messdaten.csv", "a", newline="") as file:    
-        fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writerow({"Geschwindigkeit": speed, "Fahrtrichtung": direction, "Lenkwinkel": steering_angle, "Abstand": distance})
+
+    # with open("messdaten.csv", "a", newline="") as file:    
+    #     fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+    #     writer = csv.DictWriter(file, fieldnames=fieldnames)
+    #     writer.writerow({"Geschwindigkeit": speed, "Fahrtrichtung": direction, "Lenkwinkel": steering_angle, "Abstand": distance})
     
 def calculate_data(start_time, end_time):
     '''
     Args:
         start_time: Startzeitpunkt von der Fahrt
         end_time: Endzeitpunkt von der Fahrt
-        average_speed: Durchschnittgeschwindigkeit
-        distance: Gesamtfahrtstrecke
-
+        
     Funktion berechnet die gesamte Fahrtzeit von einem Durchgang und die gesamte Fahrtstrecke
     '''    
-    elapsed_time = end_time - start_time
-
-    # with open('messdaten.csv', newline='') as file2:
-    #     reader = csv.DictReader(file2)
-    #     average_speed = 0
-    #     for row in reader:
-    #         print(row['Geschwindigkeit'])
+    
+    fahrtzeit = end_time - start_time
 
     df = pd.read_csv("messdaten.csv")
     mittelwert = abs(df["Geschwindigkeit"]).mean()
@@ -95,21 +103,18 @@ def calculate_data(start_time, end_time):
 
     
 
-    total_distance = elapsed_time * mittelwert
-    wert = total_distance.item()
-    print(elapsed_time)
-    return elapsed_time, wert
-    
+    total_distance = fahrtzeit * mittelwert
+    fahrtstrecke = total_distance.item()
+    print(fahrtzeit)
+    return fahrtzeit, fahrtstrecke
 
-    # with open("fahrtendaten.csv", "a", newline="") as file3:
-    #     fieldnames = ["Fahrtzeit", "Fahrtstrecke"]
-    #     writer = csv.DictWriter(file2, fieldnames=fieldnames)
-    #     writer.writerow({"Fahrtzeit": time.time(), "Fahrtstrecke": distance})
-        
+
     
 
 @click.command()
 @click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
+
+
 def main(modus):
     """Function for choosing driving mode
 
@@ -130,12 +135,24 @@ def main(modus):
     data = []
     error = 0
 
-    with open("messdaten.csv", "a", newline="") as file:    
-        fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
-        writer = csv.DictWriter(file, fieldnames=fieldnames)
-        writer.writeheader()
-        # writer = csv.writer(file)
-    #     # writer.writerow([ "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"])
+    ### Öffnet die Datei "messdaten.csv"
+    
+
+    
+    if not os.path.exists(DATEINAME):
+        with open(DATEINAME, mode="w", newline="", encoding="utf-8") as datei:
+            writer = csv.writer(datei, delimiter=",")
+            writer.writerow(SPALTEN)
+
+    else:
+        with open(DATEINAME, mode="a", newline="", encoding="utf-8") as datei:
+            writer = csv.writer(datei, delimiter=",")
+
+    # with open("messdaten.csv", "a", newline="") as file:    
+    #     fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
+    #     writer = csv.DictWriter(file, fieldnames=fieldnames)
+    #     writer.writeheader()
+
 
     if modus == None:
         print('--' * 20)
