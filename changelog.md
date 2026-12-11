@@ -1,7 +1,12 @@
 # Changelog
 
+## 11.12.2026
+- dashboard.py erstellt
+
 ## 10.12.2026
 - Einbau Datenlogging
+- Speichern der Messdaten in csv
+- Berechnung Durchschnittsgeschwindigkeit und gefahrende Strecke in main.py
 
 ## 09.12.2026
 - soniccar.py erstellt
