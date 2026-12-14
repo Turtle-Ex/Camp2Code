@@ -30,6 +30,7 @@ from dash import Dash, html, dcc
 import pandas as pd
 import plotly.express as px
 import dash_bootstrap_components as dbc
+from dash.dependencies import Input, Output
 
 
 
@@ -147,9 +148,30 @@ app.layout = html.Div(
         dcc.Graph(figure=fig_direction),
         dcc.Graph(figure=fig_distance),
  
+        dcc.Dropdown(id='dropdown',
+             options=[{'label': 'Geschwindigkeit', 'value': 'Geschwindigkeit'},
+                {'label': 'Lenkwinkel', 'value': 'Lenkwinkel'},
+                 {'label': 'Fahrtrichtung', 'value': 'Fahrtrichtung'},
+                 {'label': 'Abstand', 'value': 'Abstand'}],
+                 value='Geschwindigkeit'),
+        dcc.Graph(id='line_plot')
+ 
         ])    
+        
+        
     ]
 )
+
+
+@app.callback(Output(component_id='line_plot', component_property='figure'),
+                Input(component_id='dropdown', component_property='value'))
+
+def graph_update(value_of_input_component):
+    print(value_of_input_component)
+    fig = px.line(df, x=df['Zeit'], y=df[value_of_input_component], 
+                  title=f"<b>Zeitliche Verlauf von {value_of_input_component}</b>")
+    return fig
+
 
 if __name__ == '__main__':
     app.run(debug=True)
