@@ -258,17 +258,18 @@ def main(modus):
         start_time = time.time()
         print(f"start time: {start_time:.2f} seconds")
 
-        car.get_distance()
+        # car.get_distance()
         # print (f"Distance: {car.get_distance()} cm")
 
 
         ### Versetz den der while-Schleife in eine Funktion, die aufgerufen wird, um die Vorwärtsfahrt zu starten.
+        distance = car.get_distance()
 
-        while car.get_distance() > 50 or car.get_distance() < 0:
+        while distance > 20 or distance < 0:
             car.drive(90, 40)
             time.sleep(0.5)
             
-            if car.get_distance() < 0:
+            if distance < 0:
                 error += 1
                 if error > 3:
                         car.stop()
@@ -276,12 +277,14 @@ def main(modus):
                 print(f" Error-Count: {error}")
             else:
                 error = 0
-                print (f"Distance: {car.get_distance()} cm")
+                print (f"Distance: {distance} cm")
 
-            save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
+            save_data(car.speed, car.direction, car.steering_angle, distance)
+            distance = car.get_distance()                           # Update distance
+        print(f"Distance: {distance} cm")
         car.stop()
 
-        save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
+        save_data(car.speed, car.direction, car.steering_angle, distance)
         end_time = time.time()
         print(f"end time: {end_time:.2f} seconds")
         elapsed_time = end_time - start_time
