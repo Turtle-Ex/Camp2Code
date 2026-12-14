@@ -140,13 +140,16 @@ app.layout = html.Div(
                     ])
                 ),
                 # width=6
-            ),
-
-        # Grafiken
-        dcc.Graph(figure=fig_speed), # Graph-Komponente bettet Diagramm ein   
-        dcc.Graph(figure=fig_angle),
-        dcc.Graph(figure=fig_direction),
-        dcc.Graph(figure=fig_distance),
+            ),      
+        # Grafiken                    
+            dbc.Row([ 
+                    dbc.Col(dcc.Graph(figure=fig_speed)), # Graph-Komponente bettet Diagramm ein
+                    dbc.Col(dcc.Graph(figure=fig_angle))
+            ]),         
+            dbc.Row([         
+                    dbc.Col(dcc.Graph(figure=fig_direction)),
+                    dbc.Col(dcc.Graph(figure=fig_distance))
+            ]),
  
         dcc.Dropdown(id='dropdown',
              options=[{'label': 'Geschwindigkeit', 'value': 'Geschwindigkeit'},
