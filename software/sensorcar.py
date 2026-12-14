@@ -44,14 +44,25 @@ class SensorCar(basecar):
 car = Infrared()
 # car.test()
 
-print(get_refvalues())
-car.set_references(get_refvalues())
+
+referenz = car.cali_references()
+
+print("Rückgabewert:", referenz)
+print("Gespeicherte Referenzen:", car._references)
+
+
+# print(get_refvalues())
+# car.set_references(referenz)
 
 for i in range(1000):
-    data = car.read_analog()
+    data = car._references
     data2 = car.read_digital()
     # werte = data.tolist()
     # print(data)
     print('{} : {}'.format(i, data))
     print('{} : {}'.format(i, data2))
     time.sleep(.5)
+    
+    
+# referenz =car.cali_references()
+# car.set_references(referenz)
