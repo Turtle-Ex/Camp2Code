@@ -33,8 +33,8 @@ import dash_bootstrap_components as dbc
 
 
 
-app = Dash()
-
+# app = Dash()
+app = Dash(external_stylesheets=[dbc.themes.BOOTSTRAP])
 
 def get_data():
     df = pd.read_csv("messdaten.csv")
@@ -51,22 +51,30 @@ def get_data():
 df = pd.read_csv("messdaten.csv")
 df2 = pd.read_csv("fahrdaten.csv")
 
-min_speed = df2["min_speed"]
-max_speed = df2["max_speed"]
-mean_speed = (df2["mean_speed"]).round(2)
-driving_distance = (df2["driving_distance"]).round(2)
-driving_time = (df2["driving_time"]).round(2)
+min_speed = df2["min_speed"].item()
+max_speed = df2["max_speed"].item()
+mean_speed = (df2["mean_speed"]).round(2).item()
+driving_distance = (df2["driving_distance"]).round(2).item()
+driving_time = (df2["driving_time"]).round(2).item()
 
 # print(f"{min_speed} m/s")
 
-fig = px.line(df, 
-              x=df["Zeit"], 
-              y=df["Geschwindigkeit"],
-            #   facet_row="Geschwindigkeit",
-            #   color="Geschwindigkeit"
-            ) # Liniendiagramm
+def generate_figure(dataframe, y):
+    figure = px.line (dataframe,
+                      x=df["Zeit"], 
+                      y=df[y],
+                      )
+    return figure
 
-fig2 = px.line(df2)
+# fig = px.line(df, 
+#               x=df["Zeit"], 
+#               y=df["Geschwindigkeit"],
+#             #   facet_row="Geschwindigkeit",
+#             #   color="Geschwindigkeit"
+#             ) # Liniendiagramm
+
+fig_speed = generate_figure(df, "Geschwindigkeit")
+fig_angle = generate_figure(df, "Lenkwinkel")
 
 app.layout = html.Div(
     children = [
@@ -74,13 +82,14 @@ app.layout = html.Div(
             children = "Dashboard-App vom Team Tiguan",
             style = {"textAlign": "center"}
         ),
-        dcc.Graph(figure=fig), # Graph-Komponente bettet Diagramm ein   
+
+        # KPI Kacheln
         dbc.Row([
             dbc.Col(
                 dbc.Card(
                     dbc.CardBody([
-                        html.H4("min Geschwindigkeit"),
-                        html.H2(min_speed)
+                        html.H4("minimale Geschwindigkeit"),
+                        html.H2(f"{min_speed} m/s")
                     ])
                 ),
                 width=6
@@ -89,8 +98,8 @@ app.layout = html.Div(
             dbc.Col(
                 dbc.Card(
                     dbc.CardBody([
-                        html.H4("max Geschwindigkeit"),
-                        html.H2(max_speed)
+                        html.H4("maximale Geschwindigkeit"),
+                        html.H2(f"{max_speed} m/s")
                     ])
                 ),
                 width=6
@@ -98,8 +107,8 @@ app.layout = html.Div(
             dbc.Col(
                 dbc.Card(
                     dbc.CardBody([
-                        html.H4("mean Geschwindigkeit"),
-                        html.H2(mean_speed)
+                        html.H4("Durchschnittsgeschwindigkeit"),
+                        html.H2(f"{mean_speed} m/s")
                     ])
                 ),
                 width=6
@@ -108,7 +117,7 @@ app.layout = html.Div(
                 dbc.Card(
                     dbc.CardBody([
                         html.H4("Fahrstrecke"),
-                        html.H2(driving_distance)
+                        html.H2(f"{driving_distance} cm")
                     ])
                 ),
                 width=6
@@ -117,11 +126,15 @@ app.layout = html.Div(
                 dbc.Card(
                     dbc.CardBody([
                         html.H4("Fahrdauer"),
-                        html.H2(driving_time)
+                        html.H2(f"{driving_time} s")
                     ])
                 ),
                 width=6
-            )
+            ),
+
+        # Grafiken
+        dcc.Graph(figure=fig_speed), # Graph-Komponente bettet Diagramm ein   
+        dcc.Graph(figure=fig_angle),
  
         ])
       
