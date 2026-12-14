@@ -303,21 +303,23 @@ def main(modus):
         
         try:
             while True:
-                if car.get_distance() > 20:                         # or car.get_distance() < 0:
+                distance = car.get_distance()
+                if distance > 20:                         # or car.get_distance() < 0:
                     random_angle = random.randint(45, 135)
                     random_speed = random.randint(20, 40)
                     car.drive(random_angle, random_speed)
-                    time.sleep(0.5)
+                    print (f"Distance: {distance} cm")
+
+                    # time.sleep(0.5)
                     
                     # if car.get_distance() < 0:
                     #     unit = "error"
                     # else:
                     #     unit = "cm"
 
-                    print (f"Distance: {car.get_distance()} cm")
                     error = 0
 
-                elif car.get_distance() < 0:
+                elif distance < 0:
                     error +=1                   
                     if error > 3:
                         car.stop()
@@ -330,7 +332,8 @@ def main(modus):
                     car.drive(135, -40)
                     time.sleep(3)
 
-                save_data(car.speed, car.direction, car.steering_angle, car.get_distance())
+                save_data(car.speed, car.direction, car.steering_angle, distance)
+                
 
         except KeyboardInterrupt:
             print("Programm gestoppt")
