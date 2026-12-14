@@ -33,9 +33,6 @@ import dash_bootstrap_components as dbc
 
 
 
-# app = Dash()
-app = Dash(external_stylesheets=[dbc.themes.BOOTSTRAP])
-
 def get_data():
     df = pd.read_csv("messdaten.csv")
     speed = df["Geschwindigkeit"]
@@ -45,10 +42,28 @@ def get_data():
     # print(speed)
     return speed, direction, steering_angle, distance
 
+def generate_figure(dataframe, y):
+    figure = px.line (dataframe,
+                      x=dataframe["Zeit"], 
+                      y=dataframe[y],
+                      title=f"<b>Zeitliche Verlauf von {y}</b>",
+                      )
+    figure.update_layout(
+        title_x=0.5,                  # 0.5 = zentriert, 0 = linksbündig (Standard)
+        title_font_size=20,
+    )
+    return figure
 
+# fig = px.line(df, 
+#               x=df["Zeit"], 
+#               y=df["Geschwindigkeit"],
+#             #   facet_row="Geschwindigkeit",
+#             #   color="Geschwindigkeit"
+#             ) # Liniendiagramm
 
-# speed, direction, steering_angle, distance = get_data()
+# Daten einlesen
 df = pd.read_csv("messdaten.csv")
+df_filtered = df[df["Abstand"]>0]
 df2 = pd.read_csv("fahrdaten.csv")
 
 min_speed = df2["min_speed"].item()
@@ -59,22 +74,16 @@ driving_time = (df2["driving_time"]).round(2).item()
 
 # print(f"{min_speed} m/s")
 
-def generate_figure(dataframe, y):
-    figure = px.line (dataframe,
-                      x=df["Zeit"], 
-                      y=df[y],
-                      )
-    return figure
 
-# fig = px.line(df, 
-#               x=df["Zeit"], 
-#               y=df["Geschwindigkeit"],
-#             #   facet_row="Geschwindigkeit",
-#             #   color="Geschwindigkeit"
-#             ) # Liniendiagramm
+# Grafiken erzeugen
+fig_speed = generate_figure(df_filtered, "Geschwindigkeit")
+fig_angle = generate_figure(df_filtered, "Lenkwinkel")
+fig_direction = generate_figure(df_filtered, "Fahrtrichtung")
+fig_distance = generate_figure(df_filtered, "Abstand")
 
-fig_speed = generate_figure(df, "Geschwindigkeit")
-fig_angle = generate_figure(df, "Lenkwinkel")
+# App Layout
+# app = Dash()
+app = Dash(external_stylesheets=[dbc.themes.BOOTSTRAP])
 
 app.layout = html.Div(
     children = [
@@ -92,7 +101,7 @@ app.layout = html.Div(
                         html.H2(f"{min_speed} m/s")
                     ])
                 ),
-                width=6
+                # width=4
             ),
 
             dbc.Col(
@@ -102,7 +111,7 @@ app.layout = html.Div(
                         html.H2(f"{max_speed} m/s")
                     ])
                 ),
-                width=6
+                # width=4
             ),
             dbc.Col(
                 dbc.Card(
@@ -111,7 +120,7 @@ app.layout = html.Div(
                         html.H2(f"{mean_speed} m/s")
                     ])
                 ),
-                width=6
+                # width=4
             ),
              dbc.Col(
                 dbc.Card(
@@ -120,7 +129,7 @@ app.layout = html.Div(
                         html.H2(f"{driving_distance} cm")
                     ])
                 ),
-                width=6
+                # width=6
             ),
              dbc.Col(
                 dbc.Card(
@@ -129,26 +138,17 @@ app.layout = html.Div(
                         html.H2(f"{driving_time} s")
                     ])
                 ),
-                width=6
+                # width=6
             ),
 
         # Grafiken
         dcc.Graph(figure=fig_speed), # Graph-Komponente bettet Diagramm ein   
         dcc.Graph(figure=fig_angle),
+        dcc.Graph(figure=fig_direction),
+        dcc.Graph(figure=fig_distance),
  
-        ])
-      
-        # dbc.Card(
-        #     dbc.CardBody([
-        #         html.H5("max Speed", className="card-title"),
-        #         html.P(max_speed, className="card-text fs-2 fw-bold")
-        #         ])
-        #     ),
-        #     dbc.CardBody([
-        #         html.H5("min Speed", className="card-title"),
-        #         html.P(min_speed, className="card-text fs-2 fw-bold")
-        #         ])
-            ]
+        ])    
+    ]
 )
 
 if __name__ == '__main__':
