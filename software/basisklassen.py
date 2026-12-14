@@ -176,7 +176,8 @@ class Infrared(object):
         """
         analog = np.array(self.read_analog())
         digital = np.where(analog < self._references, 1, 0)
-        return list(digital)
+        return digital.tolist()
+        # return list(digital)
 
     def get_average(self, mount: int = 10) -> list:
         """Returns the mean value of the measurements.

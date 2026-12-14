@@ -13,9 +13,27 @@ werden. Dies kann zur erheblichen Verbesserung der Ergebnisse führen.
 '''
 
 import time
+import json
+import os
+import numpy as np
 from basecar import basecar
 from soniccar import SonicCar
 from basisklassen import Ultrasonic, Infrared
+
+pwd = os.path.join(os.path.dirname(__file__), "config.json")
+
+
+def get_refvalues():
+    ref_values = []
+    try:
+        with open(pwd, "r") as f:
+            data = json.load(f)
+            ref_values = data["ref_values"]
+            print("Daten in config.json:")
+            print(" - ref_values: ", ref_values)
+            return ref_values
+    except:
+        print("Keine geeignete Datei config.json gefunden!")
 
 class SensorCar(basecar):
     def __init__(self):
@@ -26,7 +44,14 @@ class SensorCar(basecar):
 car = Infrared()
 # car.test()
 
+print(get_refvalues())
+car.set_references(get_refvalues())
+
 for i in range(1000):
     data = car.read_analog()
+    data2 = car.read_digital()
+    # werte = data.tolist()
+    # print(data)
     print('{} : {}'.format(i, data))
+    print('{} : {}'.format(i, data2))
     time.sleep(.5)
