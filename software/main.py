@@ -287,6 +287,7 @@ def main(modus):
         elapsed_time = end_time - start_time
 
         print(f"Elapsed time: {elapsed_time:.2f} seconds")
+        print(calculate_data(start_time, end_time))
 
 
     if modus == 4:

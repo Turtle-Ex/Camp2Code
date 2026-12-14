@@ -53,9 +53,9 @@ df2 = pd.read_csv("fahrdaten.csv")
 
 min_speed = df2["min_speed"]
 max_speed = df2["max_speed"]
-mean_speed = (df2["mean_speed"]).item()
-driving_distance = (df2["driving_distance"]).item()
-driving_time = (df2["driving_time"]).item()
+mean_speed = (df2["mean_speed"]).round(2)
+driving_distance = (df2["driving_distance"]).round(2)
+driving_time = (df2["driving_time"]).round(2)
 
 # print(f"{min_speed} m/s")
 
@@ -94,8 +94,35 @@ app.layout = html.Div(
                     ])
                 ),
                 width=6
+            ),
+            dbc.Col(
+                dbc.Card(
+                    dbc.CardBody([
+                        html.H4("mean Geschwindigkeit"),
+                        html.H2(mean_speed)
+                    ])
+                ),
+                width=6
+            ),
+             dbc.Col(
+                dbc.Card(
+                    dbc.CardBody([
+                        html.H4("Fahrstrecke"),
+                        html.H2(driving_distance)
+                    ])
+                ),
+                width=6
+            ),
+             dbc.Col(
+                dbc.Card(
+                    dbc.CardBody([
+                        html.H4("Fahrdauer"),
+                        html.H2(driving_time)
+                    ])
+                ),
+                width=6
             )
-
+ 
         ])
       
         # dbc.Card(
