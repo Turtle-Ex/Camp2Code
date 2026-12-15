@@ -405,12 +405,13 @@ def main(modus):
         print(stop)
 
         car.drive(90, 20)  
+        counter = 0
 
         while not stop:
             data = car.get_infrared_values
             print(stop)
             print(data)
-            print(car.g_mittelwert())        
+            print(f"aktueller Winkel {car.g_mittelwert()}")        
 
             if -2 <= car.g_mittelwert() < -1:
                 car.drive(steering_angle=WINKEL_MAX_LINKS)
@@ -429,9 +430,13 @@ def main(modus):
             time.sleep(0.1)
             # Erkennung Ende der Linie
             if sum(data) == 0: 
-                stop = True
-                print(stop)
-                car.stop()
+                counter += 1
+                if counter >= 5:
+                    stop = True
+                    print(stop)
+                    car.stop()
+            else:
+                counter = 0
 
         
     
