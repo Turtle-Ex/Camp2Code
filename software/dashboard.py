@@ -33,6 +33,7 @@ import dash_bootstrap_components as dbc
 from dash.dependencies import Input, Output
 
 
+'''Methode zum Einlesen der Messdaten aus der CSV-Datei und Erzeugen der Grafiken für die Dash-App'''
 
 def get_data():
     df = pd.read_csv("messdaten.csv")
@@ -62,7 +63,8 @@ def generate_figure(dataframe, y):
 #             #   color="Geschwindigkeit"
 #             ) # Liniendiagramm
 
-# Daten einlesen
+'''Daten einlesen und KPIs berechnen'''
+
 df = pd.read_csv("messdaten.csv")
 df_filtered = df[df["Abstand"]>0]
 df2 = pd.read_csv("fahrdaten.csv")
@@ -75,14 +77,15 @@ driving_time = (df2["driving_time"]).round(2).item()
 
 # print(f"{min_speed} m/s")
 
+'''Grafiken für die Dash-App erzeugen'''
 
-# Grafiken erzeugen
 fig_speed = generate_figure(df_filtered, "Geschwindigkeit")
 fig_angle = generate_figure(df_filtered, "Lenkwinkel")
 fig_direction = generate_figure(df_filtered, "Fahrtrichtung")
 fig_distance = generate_figure(df_filtered, "Abstand")
 
-# App Layout
+'''Layout der Dash-App definieren'''
+
 # app = Dash()
 app = Dash(external_stylesheets=[dbc.themes.BOOTSTRAP])
 
@@ -93,7 +96,7 @@ app.layout = html.Div(
             style = {"textAlign": "center"}
         ),
 
-        # KPI Kacheln
+        #KPI Kacheln
         dbc.Row([
             dbc.Col(
                 dbc.Card(
@@ -141,8 +144,10 @@ app.layout = html.Div(
                 ),
                 # width=6
             ),      
+        ]),
 
-        # Grafiken                    
+        #Grafiken  
+
         dbc.Row([ 
             dbc.Col(
                 dcc.Graph(figure=fig_speed),
@@ -160,7 +165,9 @@ app.layout = html.Div(
                 width=6,
             )
         ]),
- 
+
+        #Dropdown-Menü
+
         dcc.Dropdown(id='dropdown',
              options=[{'label': 'Geschwindigkeit', 'value': 'Geschwindigkeit'},
                 {'label': 'Lenkwinkel', 'value': 'Lenkwinkel'},
@@ -172,12 +179,14 @@ app.layout = html.Div(
         ])    
         
         
-    ]
-)
+    
 
+
+'''Callback-Funktion für das Dropdown-Menü und Funktion zur Aktualisierung der Grafik basierend auf der Auswahl im Dropdown-Menü'''
 
 @app.callback(Output(component_id='line_plot', component_property='figure'),
                 Input(component_id='dropdown', component_property='value'))
+
 
 def graph_update(value_of_input_component):
     print(value_of_input_component)

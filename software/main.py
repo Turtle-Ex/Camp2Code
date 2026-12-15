@@ -51,6 +51,8 @@ Anforderungen:
     dann anhalten.
 '''
 
+
+'''Import der benötigten Bibliotheken'''
 import os
 import click
 import time
@@ -65,6 +67,7 @@ from basecar import basecar
 from soniccar import SonicCar
 from sensorcar import SensorCar
 
+'''Setzen der Konstanten für die Lenkwinkel und Abstand'''
 WINKEL_LEICHT_LINKS = 67.5
 WINKEL_MAX_LINKS = 45
 WINKEL_LEICHT_RECHTS = 112.5
@@ -81,6 +84,7 @@ distance = 0
 #     stop = True
 
 
+'''Definition der Datei für die Messdaten'''
 
 DATEINAME = "messdaten.csv"
 SPALTEN = ["Zeit", "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
@@ -90,6 +94,7 @@ SPALTEN = ["Zeit", "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
 #         writer = csv.writer(datei, delimiter=",")
 #         writer.writerow(SPALTEN)
 
+'''Definition der Methode zur Speicherung der Daten für die Dash-App und Berechnung der KPIs'''
 
 def save_data(speed, direction, steering_angle, distance):
     '''
@@ -157,11 +162,16 @@ def calculate_data(start_time, end_time):
 
 
 def main(modus):
-    """Function for choosing driving mode
+    """Funtkion um den Fahrmodus auszuwählen und die entsprechenden Tests durchzuführen. 
+    Die Funktion nimmt einen optionalen Parameter 'modus' entgegen, der den gewünschten Fahrmodus angibt. 
+    Wenn kein Modus angegeben wird, wird der Benutzer zur Auswahl eines Modus aufgefordert. 
+    Je nach gewähltem Modus werden unterschiedliche Fahrmanöver durchgeführt und die entsprechenden Daten aufgezeichnet. 
+    Am Ende der Fahrt werden die gesammelten Daten berechnet und in einer CSV-Datei gespeichert.
 
 
     Args:
-        modus (int): The mode that can be choosen by the user
+        modus (int): Der Modus kann vom Benutzer direkt über die Kommandozeile angegeben werden.
+    Wenn kein Modus angegeben wird, wird der Benutzer zur Auswahl eines Modus aufgefordert.
     """
     print('-- AUSWAHL FAHRMODUS--------------------')
     modi = {
@@ -177,7 +187,7 @@ def main(modus):
     data = []
     error = 0
 
-    ### Öffnet die Datei "messdaten.csv"
+    '''Öffnet die Datei "messdaten.csv"'''
     
 
     
@@ -195,7 +205,7 @@ def main(modus):
     #     writer = csv.DictWriter(file, fieldnames=fieldnames)
     #     writer.writeheader()
 
-
+    '''Auswahlmenü für die Fahrmodus-Wahl'''
     if modus == None:
         print('--' * 20)
         print('Auswahl:')
@@ -215,6 +225,7 @@ def main(modus):
             print('Getroffene Auswahl nicht möglich.')
             quit()
 
+    '''Definition von Modus 1: Fahrzeug fährt vorwärts, stoppt und fährt rückwärts'''
     if modus == 1:
         print('Das Fahrzeug fährt für 3sek vorwärts, stoppt dann 1sek und fährt wieder 3sek rückwärts')
         car = basecar()
@@ -226,6 +237,7 @@ def main(modus):
         time.sleep(2)
         car.stop()
 
+    '''Definition von Modus 2: Kreisfahrt'''
     if modus == 2:
         print('Erste Hälfte.')
         car = basecar()
@@ -281,6 +293,7 @@ def main(modus):
         car.stop()
         time.sleep(1)
 
+    '''Definition von Fahrmodus 3: Fahrzeug fährt vorwärts bis Hindernis und stoppt'''
     if modus == 3:
         print('Vorwärtsfahrt bis Hindernis')
         car = SonicCar()
@@ -321,7 +334,8 @@ def main(modus):
         print(f"Elapsed time: {elapsed_time:.2f} seconds")
         print(calculate_data(start_time, end_time))
 
-
+    '''Definition von Fahrmodus 4: Erkundungstour - Fahrzeug fährt mit zufälliger Geschwindigkeit und Lenkwinkel 
+    und weicht Hindernissen durch Rückwärtfahren aus'''
     if modus == 4:
         print('Erkundungstour:')
         car = SonicCar()
@@ -379,14 +393,12 @@ def main(modus):
             print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
             print(calculate_data(start_time, end_time))
-            
-
-            
-            
+                     
             print("Auto angehalten!")
 
+    '''Definition von Fahrmodus 5: Fahrzeug folgt einer schwarzen Linie mit großem Kurvenradius'''
     if modus == 5:
-
+        
         '''
         Beispiel
         read_digital Werte:         [0,   1, 1 , 0 , 0]
@@ -473,7 +485,7 @@ def main(modus):
 
         print(calculate_data(start_time, end_time))       
     
-
+    '''Definition von Fahrmodus 6: Fahrzeug folgt einer schwarzen Linie mit geringen Kurvenradien und korrigiert Abweichungen von der Linie mit Rückwärtsfahren'''
     if modus == 6:
 
         '''
@@ -591,29 +603,6 @@ def main(modus):
 
             print(calculate_data(start_time, end_time))       
     
-    # if modus == 5:
-    #     try:
-    #         with open("config.json", "r") as f:
-    #             data = json.load(f)
-    #             turning_offset = data["turning_offset"]
-    #             forward_A = data["forward_A"]
-    #             forward_B = data["forward_B"]
-    #             print("Daten in config.json:")
-    #             print(" - Turning Offset: ", turning_offset)
-    #             print(" - Forward A: ", forward_A)
-    #             print(" - Forward B: ", forward_B)
-    #     except:
-    #         print("Keine geeignete Datei config.json gefunden!")
-    #     else:
-    #         print("Test der Vorderräder:")
-    #         x = input(' Drücken Sie ENTER zum Start.')
-    #         fw = FrontWheels(turning_offset=turning_offset)
-    #         fw.test()
-    #         time.sleep(1)
-    #         print("Test der Hinterräder:")
-    #         x = input(' ACHTUNG! Das Auto wird ein Stück fahren!\n Drücken Sie ENTER zum Start.')
-    #         bw = BackWheels(forward_A=forward_A, forward_B=forward_B)
-    #         bw.test()
 
 if __name__ == '__main__':
     main()

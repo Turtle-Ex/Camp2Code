@@ -83,7 +83,8 @@ class basecar:
             # self._backwheels.test()
 
 
-    # @property steering_angle
+    '''Definition der Properties steering_angle, speed und direction sowie der Methoden drive() und stop()'''
+
     @property
     def steering_angle(self):
         return self._steering_angle
@@ -101,7 +102,6 @@ class basecar:
         print(f"aktueller Winkel: {self._steering_angle}")
         # self.frontwheels.turn(self._steering_angle)
 
-    # @property speed
     @property
     def speed(self):
         return self._speed
@@ -118,7 +118,8 @@ class basecar:
 
         print(f"aktueller Geschwindigkeit: {self._speed}")
 
-#         if self._speed < 0:
+    '''alte Variante der speed-Property, die die Fahrtrichtung direkt steuert'''    
+#     if self._speed < 0:
 #             self.backwheels.backward()
 # #            print("Fahrtrichtung Rückwärts")
 #         elif self._speed > 0:
@@ -142,7 +143,6 @@ class basecar:
             print("0: Stillstand")
             return 0
 
-    # def drive()
     def drive(self, steering_angle=None, speed=None):
 
         '''
@@ -176,7 +176,7 @@ class basecar:
 
         self._backwheels.speed = abs(self._speed)
 
-    # def stop()
+
     def stop(self):
 
         '''
@@ -186,6 +186,7 @@ class basecar:
         self._speed = 0
         self._backwheels.stop()
 
+'''alte Parameter für Tests Klasse basecar'''
 # car = basecar()
 # car.steering_angle = 50
 # time.sleep(5)
