@@ -30,6 +30,25 @@ Anforderungen:
     (Geschwindigkeit, Fahrtrichtung, Lenkwinkel) und die Daten des Ultraschallsensors. Die
     Aufzeichnung/Speicherung der Daten soll für jede Steueranwesiung geschehen und
     somit die Fahr bzw. deren Steuerung protokolieren.
+
+• Fahrmodus 5 
+    ‑ Linienverfolgung : Folgen einer etwas 1,5 bis 2 cm breiten Linie auf dem
+    Boden. Das Auto soll stoppen, sobald das Auto das Ende der Linie erreicht hat. Als Test
+    soll eine Linie genutzt werden, die sowohl eine Rechts‑ als auch eine Linkskurve macht.
+    Die Kurvenradien sollen deutlich größer sein als der maximale Radius, den das Auto ohne
+    ausgleichende Fahrmanöver fahren kann.
+
+• Fahrmodus 6 
+    ‑ Erweiterte Linienverfolgung: Folgen einer Linie, die sowohl eine Rechtsals
+    auch eine Linkskurve macht mit Kurvenradien kleiner als der maximale Lenkwinkel.
+    Diese Linie kann eine eine geschlossen Linie sein, sodass das Auto mehrfache Runden
+    abfahren kann.
+    
+• Fahrmodus 7 
+    ‑ Erweiterte Linienverfolgung mit Hindernisserkennung (Optional):
+    Kombination von Linienverfolgung per Infrarot‑Sensor und Hinderniserkennung per
+    Ultraschall‑Sensor. Das Auto soll einer Linie folgen bis ein Hindernis erkannt wird und
+    dann anhalten.
 '''
 
 import os
@@ -51,6 +70,8 @@ WINKEL_MAX_LINKS = 45
 WINKEL_LEICHT_RECHTS = 112.5
 WINKEL_MAX_RECHTS = 135
 WINKEL_GERADEAUS = 90
+
+distance = 0
 
 # stop = False
 
@@ -395,6 +416,8 @@ def main(modus):
 
         print('Linienverfolgung:')
         car = SensorCar()
+        start_time = time.time()
+        print(f"start time: {start_time:.2f} seconds")
 
         referenz = car.get_refvalues        # Referenz aus config.json für IR-Sensoren
         car._infrared_sensor.set_references(referenz)
@@ -440,6 +463,15 @@ def main(modus):
                     car.stop()
             else:
                 counter = 0
+            save_data(car.speed, car.direction, car.steering_angle, distance)
+
+        end_time = time.time()
+        print(f"end time: {end_time:.2f} seconds")
+        elapsed_time = end_time - start_time
+        print(f"Elapsed time: {elapsed_time:.2f} seconds")
+
+        print(calculate_data(start_time, end_time))       
+    
 
     if modus == 6:
 
@@ -472,6 +504,8 @@ def main(modus):
 
         print('Linienverfolgung:')
         car = SensorCar()
+        start_time = time.time()
+        print(f"start time: {start_time:.2f} seconds")
 
         referenz = car.get_refvalues        # Referenz aus config.json für IR-Sensoren
         car._infrared_sensor.set_references(referenz)
@@ -486,13 +520,14 @@ def main(modus):
         print(stop)
         SPEED = 25
 
-        car.drive(90, SPEED)  
+        car.drive(WINKEL_GERADEAUS, SPEED)  
         counter = 0
         rueckwaerts = False
+        distance = 0
 
         try:
             while True:
-                car.drive(speed=SPEED)
+                
                 data = car.get_infrared_values
                 print(data)
                 print(f"aktueller Mittelwert {car.g_mittelwert()}")        
@@ -512,12 +547,14 @@ def main(modus):
 
                 print(car.steering_angle)
                 time.sleep(0.1)
+                car.drive(speed=SPEED)
+                save_data(car.speed, car.direction, car.steering_angle, distance)
 
                 # Erkennung Ende der Linie
                 if sum(data) == 0: 
                     counter += 1
                     print(counter)
-                    if counter >= 5:
+                    if counter >= 3:
                         car.stop()
                         time.sleep(0.5)
 
@@ -532,6 +569,7 @@ def main(modus):
                             rueckwaerts = True
                             car.drive(speed=-SPEED)
                             time.sleep(0.1)
+                            save_data(car.speed, car.direction, car.steering_angle, distance)
                         rueckwaerts = False
                         car.stop()
                         time.sleep(0.5)
@@ -545,12 +583,12 @@ def main(modus):
         finally:
             car.stop()
             car.steering_angle = 90
-            # end_time = time.time()
-            # print(f"end time: {end_time:.2f} seconds")
-            # elapsed_time = end_time - start_time
-            # print(f"Elapsed time: {elapsed_time:.2f} seconds")
+            end_time = time.time()
+            print(f"end time: {end_time:.2f} seconds")
+            elapsed_time = end_time - start_time
+            print(f"Elapsed time: {elapsed_time:.2f} seconds")
 
-            # print(calculate_data(start_time, end_time))       
+            print(calculate_data(start_time, end_time))       
     
     # if modus == 5:
     #     try:

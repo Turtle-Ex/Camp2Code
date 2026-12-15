@@ -1,5 +1,13 @@
 # Changelog
 
+## 15.12.2026
+- Fahrmodus 5 und 6
+
+## 14.12.2026
+- dashboard.py Phase 1-3
+- Kalibireren Infraotsensor
+- sensorcar.py erstellt
+
 ## 11.12.2026
 - dashboard.py erstellt
 
