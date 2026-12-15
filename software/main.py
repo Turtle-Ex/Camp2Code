@@ -43,7 +43,7 @@ Anforderungen:
     auch eine Linkskurve macht mit Kurvenradien kleiner als der maximale Lenkwinkel.
     Diese Linie kann eine eine geschlossen Linie sein, sodass das Auto mehrfache Runden
     abfahren kann.
-    
+
 • Fahrmodus 7 
     ‑ Erweiterte Linienverfolgung mit Hindernisserkennung (Optional):
     Kombination von Linienverfolgung per Infrarot‑Sensor und Hinderniserkennung per
@@ -432,6 +432,7 @@ def main(modus):
 
         car.drive(90, 20)  
         counter = 0
+        distance = 1
 
         while not stop:
             data = car.get_infrared_values
@@ -523,7 +524,7 @@ def main(modus):
         car.drive(WINKEL_GERADEAUS, SPEED)  
         counter = 0
         rueckwaerts = False
-        distance = 0
+        distance = 1
 
         try:
             while True:

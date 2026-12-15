@@ -47,7 +47,7 @@ def generate_figure(dataframe, y):
     figure = px.line (dataframe,
                       x=dataframe["Zeit"], 
                       y=dataframe[y],
-                      title=f"<b>Zeitliche Verlauf von {y}</b>",
+                      title=f"<b>Zeitlicher Verlauf von {y}</b>",
                       )
     figure.update_layout(
         title_x=0.5,                  # 0.5 = zentriert, 0 = linksbündig (Standard)
