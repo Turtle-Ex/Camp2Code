@@ -43,9 +43,9 @@ class SensorCar(basecar):
         self._infrared_sensor = Infrared()  # Initialize the infrared sensor
 
     @property 
-    def get_ir(self):
-        self._get_ir = self._infrared_sensor.read_digital()
-        return self._get_ir
+    def get_infrared_values(self):
+        self._infrared_values = self._infrared_sensor.read_digital()
+        return self._infrared_values
 
     @property
     def get_refvalues(self):
@@ -66,13 +66,13 @@ class SensorCar(basecar):
         sum = 0
         sum_wert = 0
         for i in range(len(ir)):
-            sum += self.get_ir[i]*ir[i]
-            sum_wert += self.get_ir[i]
+            sum += self.get_infrared_values[i]*ir[i]
+            sum_wert += self.get_infrared_values[i]
         if sum_wert != 0:
             g_mittelwert = sum / sum_wert
         else:
             print("Wo bin ich?")
-        return g_mittelwert
+        return float(g_mittelwert)
 
     # print(g_mittelwert())
 # referenz = car.cali_references()

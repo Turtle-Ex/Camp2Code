@@ -156,7 +156,7 @@ class basecar:
         '''
        
         if steering_angle is not None:
-            self.steering_angle = steering_angle
+            self._steering_angle = steering_angle
             self._frontwheels.turn(steering_angle)
             time.sleep(0.5)
 

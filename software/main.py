@@ -395,9 +395,43 @@ def main(modus):
         print(car.g_mittelwert())
         # Festlegung der Anordnung der IR-Sensoren
         
-
-        data = car.get_ir
+        WINKEL_LEICHT_LINKS = 67.5
+        WINKEL_MAX_LINKS = 45
+        WINKEL_LEICHT_RECHTS = 112.5
+        WINKEL_MAX_RECHTS = 135
         # print(data)
+
+        stop = False
+        print(stop)
+
+        car.drive(90, 20)  
+
+        while not stop:
+            data = car.get_infrared_values
+            print(stop)
+            print(data)
+            print(car.g_mittelwert())        
+
+            if -2 <= car.g_mittelwert() < -1:
+                car.drive(steering_angle=WINKEL_MAX_LINKS)
+            elif -1 <= car.g_mittelwert() < 0:
+                car.drive(steering_angle=WINKEL_LEICHT_LINKS)
+            elif car.g_mittelwert() == 0:
+                car.drive(steering_angle=90)
+            elif 0 < car.g_mittelwert() <= 1 :
+                car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
+            elif 1 < car.g_mittelwert() <= 2:
+                car.drive(steering_angle=WINKEL_MAX_RECHTS)
+            else:
+                print(f"aktueller Winkel {car.g_mittelwert()}")
+
+            print(car.steering_angle)
+            time.sleep(0.1)
+            # Erkennung Ende der Linie
+            if sum(data) == 0: 
+                stop = True
+                print(stop)
+                car.stop()
 
         
     
