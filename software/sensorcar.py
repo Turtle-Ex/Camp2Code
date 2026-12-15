@@ -62,7 +62,7 @@ class SensorCar(basecar):
 # car.test()
     
     def g_mittelwert(self):
-        g_mittelwert = 0
+        g_mittelwert = 100
         sum = 0
         sum_wert = 0
         for i in range(len(ir)):
@@ -72,6 +72,7 @@ class SensorCar(basecar):
             g_mittelwert = sum / sum_wert
         else:
             print("Wo bin ich?")
+            # return None
         return float(g_mittelwert)
 
     # print(g_mittelwert())
