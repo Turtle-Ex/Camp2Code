@@ -44,6 +44,7 @@ import pandas as pd
 from datetime import datetime
 from basecar import basecar
 from soniccar import SonicCar
+from sensorcar import SensorCar
 
 # stop = False
 
@@ -142,7 +143,7 @@ def main(modus):
         2: 'Fahrmodus 2 ‑ Kreisfahrt mit maximalem Lenkwinkel',
         3: 'Fahrmodus 3 ‑ Vorwärtsfahrt bis Hindernis',
         4: 'Fahrmodus 4 ‑ Erkundungstour',
-        # 5: 'Test Hinter- und Vorderräder unter Verwendung der Konfigurationen in config.json',
+        5: 'Fahrmodus 5 ‑ Linienverfolgung',
     }
 
     data = []
@@ -355,6 +356,50 @@ def main(modus):
             
             
             print("Auto angehalten!")
+
+    if modus == 5:
+
+        '''
+        Beispiel
+        read_digital Werte:         [0,   1, 1 , 0 , 0]
+        Anordnung der IR-Sensoren   [-2, -1, 0,  1,  2]
+
+        gewichteter Mittelwert aus ausgelesenen digitalen Werten mit der Anordnung der IR-Sensoren bilden
+        Aus dem Beispiel g_mittelwert = [(-2)x0 + -1x1 +0.1 + 1x0 + 2x0)] / (0+1+1+0+0) = -1 / 2 = -0,5
+
+        while read_digital Werte != [0,   1, 1 , 0 , 0]:
+            for i to range data2
+                lesen der data2[i]
+                ermitteln den gewichteten Mittelwert
+                if -2 <= g_mittelwert <= -1
+                    Lenkwinkel stark nach links (max 45) lenken und fahren
+                elif -1 < g_mittelwert < 0
+                    Lenkwinkel leicht nach links (ca. 67.5) und fahren
+                elif g_mittelwert = 0
+                    Lenkwinkel 90 (geradeaus) und fahren
+                elif 0 < g_mittelwert <= 1 
+                    Leicht nach rechts (ca. 112.5) und fahren
+                else 1 < g_mittelwert <= 2
+                    Lenkwinkel stark nach rechts (max 135) und fahren
+                else
+                    Fehler catchen
+        
+        '''
+
+        print('Linienverfolgung:')
+        car = SensorCar()
+
+        referenz = car.get_refvalues        # Referenz aus config.json für IR-Sensoren
+        car._infrared_sensor.set_references(referenz)
+        
+        print(car.g_mittelwert())
+        # Festlegung der Anordnung der IR-Sensoren
+        
+
+        data = car.get_ir
+        # print(data)
+
+        
     
     # if modus == 5:
     #     try:

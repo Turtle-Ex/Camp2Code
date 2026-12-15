@@ -22,6 +22,7 @@ from basisklassen import Ultrasonic, Infrared
 
 pwd = os.path.join(os.path.dirname(__file__), "config.json")
 
+ir = [-2, -1, 0,  1,  2]
 
 def get_refvalues():
     ref_values = []
@@ -41,27 +42,59 @@ class SensorCar(basecar):
         self._sonic_car = SonicCar()        # Initialize the ultrasonic sensor
         self._infrared_sensor = Infrared()  # Initialize the infrared sensor
 
-car = Infrared()
+    @property 
+    def get_ir(self):
+        self._get_ir = self._infrared_sensor.read_digital()
+        return self._get_ir
+
+    @property
+    def get_refvalues(self):
+        self._ref_values = []
+        try:
+            with open(pwd, "r") as f:
+                data = json.load(f)
+                self._ref_values = data["ref_values"]
+                print("Daten in config.json:")
+                print(" - ref_values: ", self._ref_values)
+                return self._ref_values
+        except:
+            print("Keine geeignete Datei config.json gefunden!")
 # car.test()
+    
+    def g_mittelwert(self):
+        g_mittelwert = 0
+        sum = 0
+        sum_wert = 0
+        for i in range(len(ir)):
+            sum += self.get_ir[i]*ir[i]
+            sum_wert += self.get_ir[i]
+        if sum_wert != 0:
+            g_mittelwert = sum / sum_wert
+        else:
+            print("Wo bin ich?")
+        return g_mittelwert
 
+    # print(g_mittelwert())
+# referenz = car.cali_references()
 
-referenz = car.cali_references()
-
-print("Rückgabewert:", referenz)
-print("Gespeicherte Referenzen:", car._references)
+# print("Rückgabewert:", referenz)
+# print("Gespeicherte Referenzen:", car._references)
 
 
 # print(get_refvalues())
 # car.set_references(referenz)
 
-for i in range(1000):
-    data = car._references
-    data2 = car.read_digital()
-    # werte = data.tolist()
-    # print(data)
-    print('{} : {}'.format(i, data))
-    print('{} : {}'.format(i, data2))
-    time.sleep(.5)
+
+
+# for i in range(1000):
+#     # data = car.read_analog()
+#     data = car._references
+#     data2 = car.read_digital()
+#     # werte = data.tolist()
+#     # print(data)
+#     print('{} : {}'.format(i, data))
+#     print('{} : {}'.format(i, data2))
+#     time.sleep(.5)
     
     
 # referenz =car.cali_references()
