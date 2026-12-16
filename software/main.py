@@ -391,7 +391,7 @@ def starte_fahrmodus(modus, stop_event):
         ### Versetz den der while-Schleife in eine Funktion, die aufgerufen wird, um die Erkundungstour zu starten.
         
         try:
-            while True:
+            while stop_event.is_set() == False:
                 distance = car.get_distance()
                 if distance > 20:                         # or car.get_distance() < 0:
                     random_angle = random.randint(45, 135)
