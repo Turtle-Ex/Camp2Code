@@ -59,6 +59,7 @@ import time
 import random
 import csv
 import pandas as pd
+import threading
 
 
 
@@ -167,11 +168,9 @@ def calculate_data(start_time, end_time):
 
     
 
-@click.command()
-@click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
-
-
-def main(modus):
+#@click.command()
+#@click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
+def starte_fahrmodus(modus, stop_event):
     """Funtkion um den Fahrmodus auszuwählen und die entsprechenden Tests durchzuführen. 
     Die Funktion nimmt einen optionalen Parameter 'modus' entgegen, der den gewünschten Fahrmodus angibt. 
     Wenn kein Modus angegeben wird, wird der Benutzer zur Auswahl eines Modus aufgefordert. 
@@ -239,14 +238,32 @@ def main(modus):
     '''Definition von Modus 1: Fahrzeug fährt vorwärts, stoppt und fährt rückwärts'''
     if modus == 1:
         print('Das Fahrzeug fährt für 3sek vorwärts, stoppt dann 1sek und fährt wieder 3sek rückwärts')
-        car = basecar()
+        print("Fahrmodus 1 gestartet")
+
+    car = basecar()
+
+    try:
+        # 3 Sekunden vorwärts
         car.drive(90, 40)
-        time.sleep(2)
+
+        if stop_event.wait(3):
+            return
+
+        # 1 Sekunde stoppen
         car.stop()
-        time.sleep(1)
-        car.drive(speed=-40)
-        time.sleep(2)
+
+        if stop_event.wait(1):
+            return
+
+        # 3 Sekunden rückwärts
+        car.drive(90, -40)
+
+        if stop_event.wait(3):
+            return
+
+    finally:
         car.stop()
+        print("Fahrmodus 1 beendet")
 
     '''Definition von Modus 2: Kreisfahrt'''
     if modus == 2:
@@ -615,7 +632,12 @@ def main(modus):
             print(calculate_data(start_time, end_time))       
     
     
-    '''Definition von Fahrmodus 6: Fahrzeug folgt einer schwarzen Linie mit geringen Kurvenradien und korrigiert Abweichungen von der Linie mit Rückwärtsfahren'''
+    
+     
+            
+            
+            
+    '''Definition von Fahrmodus 7: Fahrzeug folgt einer schwarzen Linie mit geringen Kurvenradien und korrigiert Abweichungen von der Linie mit Rückwärtsfahren'''
     if modus == 7:
 
         '''
@@ -654,14 +676,10 @@ def main(modus):
         car._infrared_sensor.set_references(referenz)
         
         print(car.g_mittelwert())
-        # Festlegung der Anordnung der IR-Sensoren
+
         
 
-        # print(data)
-
-        stop = False
-        print(stop)
-        SPEED = 25
+        SPEED = 20
 
         car.drive(WINKEL_GERADEAUS, SPEED)  
         counter = 0
@@ -675,22 +693,25 @@ def main(modus):
                 
                 data = car.get_infrared_values
                 print(data)
-                print(f"aktueller Mittelwert {car.g_mittelwert()}")        
+                mittelwert = car.g_mittelwert()
+                print(f"aktueller Mittelwert {mittelwert}")        
 
-                if -2 <= car.g_mittelwert() < -1:
+                if mittelwert == -2:
                     car.drive(steering_angle=WINKEL_MAX_LINKS)
-                elif -1 <= car.g_mittelwert() < 0:
+                elif -2 < mittelwert <=-1:
+                    car.drive(steering_angle=WINKEL_MITTEL_LINKS)
+                elif -1 < mittelwert <-0.3:
                     car.drive(steering_angle=WINKEL_LEICHT_LINKS)
-                elif car.g_mittelwert() == 0:
+                elif -0.3 <= mittelwert <= 0.3:
                     car.drive(steering_angle=WINKEL_GERADEAUS)
-                elif 0 < car.g_mittelwert() <= 1 :
+                elif 0.3 < mittelwert <= 1 :
                     car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
-                elif 1 < car.g_mittelwert() <= 2:
+                elif 1 < mittelwert < 2:
+                    car.drive(steering_angle=WINKEL_MITTEL_RECHTS)
+                elif mittelwert == 2:
                     car.drive(steering_angle=WINKEL_MAX_RECHTS)
                 else:
                     print("Fehler")
-
-                print(car.steering_angle)
 
                 if distance < 0:
                     error += 1
@@ -702,7 +723,7 @@ def main(modus):
                     error = 0
                     print (f"Distance: {distance} cm")
 
-                time.sleep(0.1)
+                time.sleep(0.01)
                 car.drive(speed=SPEED)
                 distance = car._sonic_car.get_distance()
                 save_data(car.speed, car.direction, car.steering_angle, distance)
@@ -715,19 +736,20 @@ def main(modus):
                         car.stop()
                         time.sleep(0.5)
 
-                        while abs(car.g_mittelwert()) > 1:
+                        while abs(mittelwert) > 1:
                                                     
                             if not rueckwaerts:
-                                if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
+                                if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_MITTEL_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
                                     car.drive(steering_angle=WINKEL_MAX_RECHTS)
-                                elif car.steering_angle == WINKEL_MAX_RECHTS or car.steering_angle == WINKEL_LEICHT_RECHTS:
+                                elif car.steering_angle == WINKEL_MAX_RECHTS or car.steering_angle == WINKEL_MITTEL_RECHTS or car.steering_angle == WINKEL_LEICHT_RECHTS:
                                     car.drive(steering_angle=WINKEL_MAX_LINKS)  
-
+                                print (f"Winkel rückwärts: {car.steering_angle}")
                             rueckwaerts = True
                             car.drive(speed=-SPEED)
                             time.sleep(0.1)
                             distance = car._sonic_car.get_distance()
                             save_data(car.speed, car.direction, car.steering_angle, distance)
+                            mittelwert = car.g_mittelwert()
                         rueckwaerts = False
                         car.stop()
                         time.sleep(0.5)
@@ -745,9 +767,19 @@ def main(modus):
             end_time = time.time()
             print(f"end time: {end_time:.2f} seconds")
             elapsed_time = end_time - start_time
-            print(f"Elapsed time: {elapsed_time:.2f} seconds")
-
-            print(calculate_data(start_time, end_time))       
+            print(f"Elapsed time: {elapsed_time:.2f} seconds") 
+                       
+            print(calculate_data(start_time, end_time))  
+                 
             
+@click.command()
+@click.option('--modus', '--m', type=int, default=None)
+def main(modus):
+
+    stop_event = threading.Event()
+
+    starte_fahrmodus(modus, stop_event)
+
+
 if __name__ == '__main__':
     main()

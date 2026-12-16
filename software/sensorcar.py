@@ -100,6 +100,7 @@ class SensorCar(basecar):
 #     print('{} : {}'.format(i, data2))
 #     time.sleep(.5)
     
-    
+# car = Infrared()
 # referenz =car.cali_references()
 # car.set_references(referenz)
+
