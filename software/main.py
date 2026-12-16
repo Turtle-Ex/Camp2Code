@@ -69,10 +69,20 @@ from sensorcar import SensorCar
 
 '''Setzen der Konstanten für die Lenkwinkel und Abstand'''
 WINKEL_LEICHT_LINKS = 67.5
+WINKEL_MITTEL_LINKS = 56.25
 WINKEL_MAX_LINKS = 45
 WINKEL_LEICHT_RECHTS = 112.5
+WINKEL_MITTEL_RECHTS = 123.75
 WINKEL_MAX_RECHTS = 135
 WINKEL_GERADEAUS = 90
+
+# WINKEL_MAX_LINKS = 45
+# WINKEL_MITTEL_LINKS = 60
+# WINKEL_LEICHT_LINKS = 75
+# WINKEL_GERADEAUS = 90
+# WINKEL_LEICHT_RECHTS = 105
+# WINKEL_MITTEL_RECHTS = 120
+# WINKEL_MAX_RECHTS = 135
 
 distance = 0
 
@@ -176,12 +186,13 @@ def main(modus):
     print('-- AUSWAHL FAHRMODUS--------------------')
     modi = {
         0: '',
-        1: 'Fahrmodus 1 ‑ Vorwärts und Rückwärts',
-        2: 'Fahrmodus 2 ‑ Kreisfahrt mit maximalem Lenkwinkel',
-        3: 'Fahrmodus 3 ‑ Vorwärtsfahrt bis Hindernis',
-        4: 'Fahrmodus 4 ‑ Erkundungstour',
-        5: 'Fahrmodus 5 ‑ Linienverfolgung',
-        6: 'Fahrmodus 6 ‑ Erweiterte Linienverfolgung',
+        1: 'Fahrmodus 1 - Vorwärts und Rückwärts',
+        2: 'Fahrmodus 2 - Kreisfahrt mit maximalem Lenkwinkel',
+        3: 'Fahrmodus 3 - Vorwärtsfahrt bis Hindernis',
+        4: 'Fahrmodus 4 - Erkundungstour',
+        5: 'Fahrmodus 5 - Linienverfolgung',
+        6: 'Fahrmodus 6 - Erweiterte Linienverfolgung',
+        7: 'Fahrmodus 7 - Erweiterte Linienverfolgung mit Hindernisserkennung'
     }
 
     data = []
@@ -426,7 +437,7 @@ def main(modus):
         
         '''
 
-        print('Linienverfolgung:')
+        print('Linienverfolgung')
         car = SensorCar()
         start_time = time.time()
         print(f"start time: {start_time:.2f} seconds")
@@ -515,7 +526,7 @@ def main(modus):
         
         '''
 
-        print('Linienverfolgung:')
+        print('Erweiterte Linienverfolgung')
         car = SensorCar()
         start_time = time.time()
         print(f"start time: {start_time:.2f} seconds")
@@ -603,6 +614,140 @@ def main(modus):
 
             print(calculate_data(start_time, end_time))       
     
+    
+    '''Definition von Fahrmodus 6: Fahrzeug folgt einer schwarzen Linie mit geringen Kurvenradien und korrigiert Abweichungen von der Linie mit Rückwärtsfahren'''
+    if modus == 7:
 
+        '''
+        Beispiel
+        read_digital Werte:         [0,   1, 1 , 0 , 0]
+        Anordnung der IR-Sensoren   [-2, -1, 0,  1,  2]
+
+        gewichteter Mittelwert aus ausgelesenen digitalen Werten mit der Anordnung der IR-Sensoren bilden
+        Aus dem Beispiel g_mittelwert = [(-2)x0 + -1x1 +0.1 + 1x0 + 2x0)] / (0+1+1+0+0) = -1 / 2 = -0,5
+
+        while read_digital Werte != [0,   1, 1 , 0 , 0]:
+            for i to range data2
+                lesen der data2[i]
+                ermitteln den gewichteten Mittelwert
+                if -2 <= g_mittelwert <= -1
+                    Lenkwinkel stark nach links (max 45) lenken und fahren
+                elif -1 < g_mittelwert < 0
+                    Lenkwinkel leicht nach links (ca. 67.5) und fahren
+                elif g_mittelwert = 0
+                    Lenkwinkel 90 (geradeaus) und fahren
+                elif 0 < g_mittelwert <= 1 
+                    Leicht nach rechts (ca. 112.5) und fahren
+                else 1 < g_mittelwert <= 2
+                    Lenkwinkel stark nach rechts (max 135) und fahren
+                else
+                    Fehler catchen
+        
+        '''
+
+        print('Erweiterte Linienverfolgung mit Hindernisserkennung')
+        car = SensorCar()
+        start_time = time.time()
+        print(f"start time: {start_time:.2f} seconds")
+
+        referenz = car.get_refvalues        # Referenz aus config.json für IR-Sensoren
+        car._infrared_sensor.set_references(referenz)
+        
+        print(car.g_mittelwert())
+        # Festlegung der Anordnung der IR-Sensoren
+        
+
+        # print(data)
+
+        stop = False
+        print(stop)
+        SPEED = 25
+
+        car.drive(WINKEL_GERADEAUS, SPEED)  
+        counter = 0
+        rueckwaerts = False
+        # distance = 1
+        distance = car._sonic_car.get_distance()
+        print(f"Distance: {distance} cm")
+
+        try:
+            while distance > 20 or distance < 0:
+                
+                data = car.get_infrared_values
+                print(data)
+                print(f"aktueller Mittelwert {car.g_mittelwert()}")        
+
+                if -2 <= car.g_mittelwert() < -1:
+                    car.drive(steering_angle=WINKEL_MAX_LINKS)
+                elif -1 <= car.g_mittelwert() < 0:
+                    car.drive(steering_angle=WINKEL_LEICHT_LINKS)
+                elif car.g_mittelwert() == 0:
+                    car.drive(steering_angle=WINKEL_GERADEAUS)
+                elif 0 < car.g_mittelwert() <= 1 :
+                    car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
+                elif 1 < car.g_mittelwert() <= 2:
+                    car.drive(steering_angle=WINKEL_MAX_RECHTS)
+                else:
+                    print("Fehler")
+
+                print(car.steering_angle)
+
+                if distance < 0:
+                    error += 1
+                    if error > 10:
+                            car.stop()
+                            time.sleep(0.5)
+                    print(f" Error-Count: {error}")
+                else:
+                    error = 0
+                    print (f"Distance: {distance} cm")
+
+                time.sleep(0.1)
+                car.drive(speed=SPEED)
+                distance = car._sonic_car.get_distance()
+                save_data(car.speed, car.direction, car.steering_angle, distance)
+
+                # Erkennung Ende der Linie
+                if sum(data) == 0: 
+                    counter += 1
+                    print(counter)
+                    if counter >= 3:
+                        car.stop()
+                        time.sleep(0.5)
+
+                        while abs(car.g_mittelwert()) > 1:
+                                                    
+                            if not rueckwaerts:
+                                if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
+                                    car.drive(steering_angle=WINKEL_MAX_RECHTS)
+                                elif car.steering_angle == WINKEL_MAX_RECHTS or car.steering_angle == WINKEL_LEICHT_RECHTS:
+                                    car.drive(steering_angle=WINKEL_MAX_LINKS)  
+
+                            rueckwaerts = True
+                            car.drive(speed=-SPEED)
+                            time.sleep(0.1)
+                            distance = car._sonic_car.get_distance()
+                            save_data(car.speed, car.direction, car.steering_angle, distance)
+                        rueckwaerts = False
+                        car.stop()
+                        time.sleep(0.5)
+                        
+                else:
+                    counter = 0 
+        
+        except KeyboardInterrupt:
+                print("Programm gestoppt")
+                    
+        finally:
+            car.stop()
+            car.steering_angle = 90
+            print (f"Hindernis erkannt. Distance: {distance} cm")
+            end_time = time.time()
+            print(f"end time: {end_time:.2f} seconds")
+            elapsed_time = end_time - start_time
+            print(f"Elapsed time: {elapsed_time:.2f} seconds")
+
+            print(calculate_data(start_time, end_time))       
+            
 if __name__ == '__main__':
     main()
