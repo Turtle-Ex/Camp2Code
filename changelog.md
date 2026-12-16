@@ -2,6 +2,7 @@
 
 ## 16.12.2026
 - Fahrmodus 7
+- Fahrmodi Auswahl über Dashboard 1-4
 
 ## 15.12.2026
 - Fahrmodus 5 und 6

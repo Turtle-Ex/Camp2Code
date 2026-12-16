@@ -485,25 +485,46 @@ def starte_fahrmodus(modus, stop_event):
         stop = False
         print(stop)
 
-        car.drive(90, 20)  
+        car.drive(WINKEL_GERADEAUS, 20)  
         counter = 0
-        distance = 1
+        # distance = 1
+        distance = car._sonic_car.get_distance()
 
         while not stop:
             data = car.get_infrared_values
-            print(stop)
-            print(data)
-            print(f"aktueller Mittelwert {car.g_mittelwert()}")        
+            # print(stop)
+            # print(data)
+            # print(f"aktueller Mittelwert {car.g_mittelwert()}")        
 
-            if -2 <= car.g_mittelwert() < -1:
+            # if -2 <= car.g_mittelwert() < -1:
+            #     car.drive(steering_angle=WINKEL_MAX_LINKS)
+            # elif -1 <= car.g_mittelwert() < 0:
+            #     car.drive(steering_angle=WINKEL_LEICHT_LINKS)
+            # elif car.g_mittelwert() == 0:
+            #     car.drive(steering_angle=WINKEL_GERADEAUS)
+            # elif 0 < car.g_mittelwert() <= 1 :
+            #     car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
+            # elif 1 < car.g_mittelwert() <= 2:
+            #     car.drive(steering_angle=WINKEL_MAX_RECHTS)
+            # else:
+            #     print("Fehler")
+
+            mittelwert = car.g_mittelwert()
+            print(f"aktueller Mittelwert {mittelwert}")        
+
+            if mittelwert == -2:
                 car.drive(steering_angle=WINKEL_MAX_LINKS)
-            elif -1 <= car.g_mittelwert() < 0:
+            elif -2 < mittelwert <=-1:
+                car.drive(steering_angle=WINKEL_MITTEL_LINKS)
+            elif -1 < mittelwert <-0.3:
                 car.drive(steering_angle=WINKEL_LEICHT_LINKS)
-            elif car.g_mittelwert() == 0:
+            elif -0.3 <= mittelwert <= 0.3:
                 car.drive(steering_angle=WINKEL_GERADEAUS)
-            elif 0 < car.g_mittelwert() <= 1 :
+            elif 0.3 < mittelwert <= 1 :
                 car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
-            elif 1 < car.g_mittelwert() <= 2:
+            elif 1 < mittelwert < 2:
+                car.drive(steering_angle=WINKEL_MITTEL_RECHTS)
+            elif mittelwert == 2:
                 car.drive(steering_angle=WINKEL_MAX_RECHTS)
             else:
                 print("Fehler")
@@ -519,6 +540,7 @@ def starte_fahrmodus(modus, stop_event):
                     car.stop()
             else:
                 counter = 0
+            distance = car._sonic_car.get_distance()
             save_data(car.speed, car.direction, car.steering_angle, distance)
 
         end_time = time.time()
@@ -579,24 +601,45 @@ def starte_fahrmodus(modus, stop_event):
         car.drive(WINKEL_GERADEAUS, SPEED)  
         counter = 0
         rueckwaerts = False
-        distance = 1
-
+        # distance = 1
+        distance = car._sonic_car.get_distance()
+        
         try:
             while True:
                 
                 data = car.get_infrared_values
                 print(data)
-                print(f"aktueller Mittelwert {car.g_mittelwert()}")        
+                # print(f"aktueller Mittelwert {car.g_mittelwert()}")        
 
-                if -2 <= car.g_mittelwert() < -1:
+                # if -2 <= car.g_mittelwert() < -1:
+                #     car.drive(steering_angle=WINKEL_MAX_LINKS)
+                # elif -1 <= car.g_mittelwert() < 0:
+                #     car.drive(steering_angle=WINKEL_LEICHT_LINKS)
+                # elif car.g_mittelwert() == 0:
+                #     car.drive(steering_angle=WINKEL_GERADEAUS)
+                # elif 0 < car.g_mittelwert() <= 1 :
+                #     car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
+                # elif 1 < car.g_mittelwert() <= 2:
+                #     car.drive(steering_angle=WINKEL_MAX_RECHTS)
+                # else:
+                #     print("Fehler")
+
+                mittelwert = car.g_mittelwert()
+                print(f"aktueller Mittelwert {mittelwert}")        
+
+                if mittelwert == -2:
                     car.drive(steering_angle=WINKEL_MAX_LINKS)
-                elif -1 <= car.g_mittelwert() < 0:
+                elif -2 < mittelwert <=-1:
+                    car.drive(steering_angle=WINKEL_MITTEL_LINKS)
+                elif -1 < mittelwert <-0.3:
                     car.drive(steering_angle=WINKEL_LEICHT_LINKS)
-                elif car.g_mittelwert() == 0:
+                elif -0.3 <= mittelwert <= 0.3:
                     car.drive(steering_angle=WINKEL_GERADEAUS)
-                elif 0 < car.g_mittelwert() <= 1 :
+                elif 0.3 < mittelwert <= 1 :
                     car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
-                elif 1 < car.g_mittelwert() <= 2:
+                elif 1 < mittelwert < 2:
+                    car.drive(steering_angle=WINKEL_MITTEL_RECHTS)
+                elif mittelwert == 2:
                     car.drive(steering_angle=WINKEL_MAX_RECHTS)
                 else:
                     print("Fehler")
@@ -604,6 +647,7 @@ def starte_fahrmodus(modus, stop_event):
                 print(car.steering_angle)
                 time.sleep(0.1)
                 car.drive(speed=SPEED)
+                distance = car._sonic_car.get_distance()
                 save_data(car.speed, car.direction, car.steering_angle, distance)
 
                 # Erkennung Ende der Linie
@@ -616,15 +660,23 @@ def starte_fahrmodus(modus, stop_event):
 
                         while abs(car.g_mittelwert()) > 1:
                                                     
+                            # if not rueckwaerts:
+                            #     if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
+                            #         car.drive(steering_angle=WINKEL_MAX_RECHTS)
+                            #     elif car.steering_angle == WINKEL_MAX_RECHTS or car.steering_angle == WINKEL_LEICHT_RECHTS:
+                            #         car.drive(steering_angle=WINKEL_MAX_LINKS)  
+
                             if not rueckwaerts:
-                                if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
+                                if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_MITTEL_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
                                     car.drive(steering_angle=WINKEL_MAX_RECHTS)
-                                elif car.steering_angle == WINKEL_MAX_RECHTS or car.steering_angle == WINKEL_LEICHT_RECHTS:
+                                elif car.steering_angle == WINKEL_MAX_RECHTS or car.steering_angle == WINKEL_MITTEL_RECHTS or car.steering_angle == WINKEL_LEICHT_RECHTS:
                                     car.drive(steering_angle=WINKEL_MAX_LINKS)  
+                                print (f"Winkel rückwärts: {car.steering_angle}")
 
                             rueckwaerts = True
                             car.drive(speed=-SPEED)
                             time.sleep(0.1)
+                            distance = car._sonic_car.get_distance()
                             save_data(car.speed, car.direction, car.steering_angle, distance)
                         rueckwaerts = False
                         car.stop()
