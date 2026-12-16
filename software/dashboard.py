@@ -174,7 +174,19 @@ app.layout = html.Div(
                  {'label': 'Fahrtrichtung', 'value': 'Fahrtrichtung'},
                  {'label': 'Abstand', 'value': 'Abstand'}],
                  value='Geschwindigkeit'),
-        dcc.Graph(id='line_plot')
+        dcc.Graph(id='line_plot'),
+
+        dcc.Dropdown(id='Fahrmodus',
+                     options=[
+                         {'label': 'Fahrmodus 1 - Vorwärts und Rückwärts', 'value': '1'},
+                         {'label': 'Fahrmodus 2 - Kreisfahrt mit maximalem Lenkwinkel', 'value': '2'},
+                         {'label': 'Fahrmodus 3 - Vorwärtsfahrt bis Hindernis', 'value': '3'},
+                         {'label': 'Fahrmodus 4 - Erkundungstour', 'value': '4'},
+                         {'label': 'Fahrmodus 5 - Linienverfolgung', 'value': '5'},
+                         {'label': 'Fahrmodus 6 - Erweiterte Linienverfolgung', 'value': '6'},
+                         {'label': 'Erweiterte Linienverfolgung mit Hindernisserkennung', 'value': '7'}
+                         ],
+                         value='1'),
  
         ])    
         
@@ -187,6 +199,8 @@ app.layout = html.Div(
 @app.callback(Output(component_id='line_plot', component_property='figure'),
                 Input(component_id='dropdown', component_property='value'))
 
+@app.callback(Output(component_id='line_plot', component_property='figure'),
+                Input(component_id='Fahrmodus', component_property='value'))
 
 def graph_update(value_of_input_component):
     print(value_of_input_component)

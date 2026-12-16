@@ -1,5 +1,8 @@
 # Changelog
 
+## 16.12.2026
+- Fahrmodus 7
+
 ## 15.12.2026
 - Fahrmodus 5 und 6
 
