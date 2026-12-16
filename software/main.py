@@ -86,6 +86,7 @@ WINKEL_GERADEAUS = 90
 # WINKEL_MAX_RECHTS = 135
 
 distance = 0
+stop_event = threading.Event()
 
 # stop = False
 
@@ -341,33 +342,40 @@ def starte_fahrmodus(modus, stop_event):
 
         ### Versetz den der while-Schleife in eine Funktion, die aufgerufen wird, um die Vorwärtsfahrt zu starten.
         distance = car.get_distance()
+        try:
+            while (distance > 20 or distance < 0): # and not stop_event.is_set():
+                car.drive(90, 40)
+                if stop_event.wait(1):
+                    return
+                
+                if distance < 0:
+                    error += 1
+                    if error > 3:
+                            car.stop()
+                            if stop_event.wait(1):
+                             return
+                    print(f" Error-Count: {error}")
+                else:
+                    error = 0
+                    print (f"Distance: {distance} cm")
 
-        while distance > 20 or distance < 0:
-            car.drive(90, 40)
-            time.sleep(0.5)
-            
-            if distance < 0:
-                error += 1
-                if error > 3:
-                        car.stop()
-                        time.sleep(0.5)
-                print(f" Error-Count: {error}")
-            else:
-                error = 0
-                print (f"Distance: {distance} cm")
+                save_data(car.speed, car.direction, car.steering_angle, distance)
+                distance = car.get_distance()                           # Update distance
+            print(f"Distance: {distance} cm")
+            car.stop()
 
             save_data(car.speed, car.direction, car.steering_angle, distance)
-            distance = car.get_distance()                           # Update distance
-        print(f"Distance: {distance} cm")
-        car.stop()
+            end_time = time.time()
+            print(f"end time: {end_time:.2f} seconds")
+            elapsed_time = end_time - start_time
 
-        save_data(car.speed, car.direction, car.steering_angle, distance)
-        end_time = time.time()
-        print(f"end time: {end_time:.2f} seconds")
-        elapsed_time = end_time - start_time
+            print(f"Elapsed time: {elapsed_time:.2f} seconds")
+            print(calculate_data(start_time, end_time))
 
-        print(f"Elapsed time: {elapsed_time:.2f} seconds")
-        print(calculate_data(start_time, end_time))
+        finally:
+            car.stop()
+            print("Fahrmodus 3 beendet")
+
 
     '''Definition von Fahrmodus 4: Erkundungstour - Fahrzeug fährt mit zufälliger Geschwindigkeit und Lenkwinkel 
     und weicht Hindernissen durch Rückwärtfahren aus'''
