@@ -369,9 +369,7 @@ app.layout = html.Div(
         dcc.Button('Start', id='btn-nclicks-1', n_clicks=0),
         dcc.Button('Stop', id='btn-nclicks-2', n_clicks=0),
         html.Div(id='container-button-timestamp'),
-        
-        
- 
+  
         ])    
 
 

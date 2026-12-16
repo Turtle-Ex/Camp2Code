@@ -236,90 +236,97 @@ def starte_fahrmodus(modus, stop_event):
             quit()
 
     '''Definition von Modus 1: Fahrzeug fährt vorwärts, stoppt und fährt rückwärts'''
+    ## Modus 1 ##
     if modus == 1:
         print('Das Fahrzeug fährt für 3sek vorwärts, stoppt dann 1sek und fährt wieder 3sek rückwärts')
         print("Fahrmodus 1 gestartet")
 
-    car = basecar()
+        car = basecar()
 
-    try:
-        # 3 Sekunden vorwärts
-        car.drive(90, 40)
+        try:
+            # 3 Sekunden vorwärts
+            car.drive(90, 40)
 
-        if stop_event.wait(3):
-            return
+            if stop_event.wait(3):
+                return
 
-        # 1 Sekunde stoppen
-        car.stop()
+            # 1 Sekunde stoppen
+            car.stop()
 
-        if stop_event.wait(1):
-            return
+            if stop_event.wait(1):
+                return
 
-        # 3 Sekunden rückwärts
-        car.drive(90, -40)
+            # 3 Sekunden rückwärts
+            car.drive(90, -40)
 
-        if stop_event.wait(3):
-            return
+            if stop_event.wait(3):
+                return
 
-    finally:
-        car.stop()
-        print("Fahrmodus 1 beendet")
+        finally:
+            car.stop()
+            print("Fahrmodus 1 beendet")
 
     '''Definition von Modus 2: Kreisfahrt'''
     if modus == 2:
         print('Erste Hälfte.')
         car = basecar()
 
-        print("Fährt 1 Sekunde geradeaus vorwärts")
-        car.drive(90, 40)
-        time.sleep(1)
-        car.stop()
-        time.sleep(1)
-
-        print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Uhrzeigersinn")
-        car.drive(135, 40)
-        time.sleep(8)
-        car.stop()
-        time.sleep(1)
-
-        print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
-        car.drive(speed=-40)
-        time.sleep(8)
-        car.stop()
-        time.sleep(1)
-
-        print("Fährt 1 Sekunde geradeaus rückwärts")
-        car.drive(90, -40)
-        time.sleep(1)
-        car.stop()
-        time.sleep(1)
-
-
-        print('Zweite Hälfte.')
-
-        print("Fährt 1 Sekunde geradeaus vorwärts")
-        car.drive(90, 40)
-        time.sleep(1)
-        car.stop()
-        time.sleep(1)
-
-        print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
-        car.drive(45, 40)
-        time.sleep(8)
-        car.stop()
-        time.sleep(1)
+        try:
+            print("Fährt 1 Sekunde geradeaus vorwärts")
+            car.drive(90, 40)
+            
+            if stop_event.wait(1):
+                return
+            
+            car.stop()
+    
+            print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Uhrzeigersinn")
+            car.drive(135, 40)
+            if stop_event.wait(8):
+                return
+            car.stop()
+            
+            print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
+            car.drive(speed=-40)
+            if stop_event.wait(8):
+                return
+            car.stop()
+            
+            print("Fährt 1 Sekunde geradeaus rückwärts")
+            car.drive(90, -40)
+            if stop_event.wait(1):
+                return
+            car.stop()
         
-        print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
-        car.drive(speed=-40)
-        time.sleep(8)
-        car.stop()
-        time.sleep(1)
+            print('Zweite Hälfte.')
 
-        print("Fährt 1 Sekunde geradeaus rückwärts")
-        car.drive(90, -40)
-        time.sleep(1)
-        car.stop()
-        time.sleep(1)
+            print("Fährt 1 Sekunde geradeaus vorwärts")
+            car.drive(90, 40)
+            if stop_event.wait(1):
+                return
+            car.stop()
+            
+            print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
+            car.drive(45, 40)
+            if stop_event.wait(8):
+                return
+            car.stop()
+            
+            print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
+            car.drive(speed=-40)
+            if stop_event.wait(8):
+                return
+            car.stop()
+
+            print("Fährt 1 Sekunde geradeaus rückwärts")
+            car.drive(90, -40)
+            if stop_event.wait(1):
+                return
+            car.stop()
+        finally:
+            car.stop()
+            print("Fahrmodus 2 beendet")
+        
 
     '''Definition von Fahrmodus 3: Fahrzeug fährt vorwärts bis Hindernis und stoppt'''
     if modus == 3:
@@ -633,9 +640,6 @@ def starte_fahrmodus(modus, stop_event):
     
     
     
-     
-            
-            
             
     '''Definition von Fahrmodus 7: Fahrzeug folgt einer schwarzen Linie mit geringen Kurvenradien und korrigiert Abweichungen von der Linie mit Rückwärtsfahren'''
     if modus == 7:
