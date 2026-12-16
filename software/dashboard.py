@@ -377,6 +377,16 @@ app.layout = html.Div(
 
 # Callback für die Grafikauswahl
 
+@app.callback(Output(component_id='line_plot', component_property='figure'),
+                Input(component_id='dropdown', component_property='value'))
+
+
+@app.callback(Output(component_id='line_plot', component_property='figure'),
+                Input(component_id='Fahrmodus', component_property='value'))
+
+
+
+
 @app.callback(
     Output('container-button-timestamp', 'children'),
     Input('btn-nclicks-1', 'n_clicks'),
@@ -384,6 +394,14 @@ app.layout = html.Div(
     State('Fahrmodus', 'value'),
     prevent_initial_call=True
 )
+
+
+def graph_update(value_of_input_component):
+    print(value_of_input_component)
+    fig = px.line(df, x=df['Zeit'], y=df[value_of_input_component], 
+                  title=f"<b>Zeitliche Verlauf von {value_of_input_component}</b>")
+    return fig
+
 def displayClick(btn1, btn2, fahrmodus):
 
     global fahr_thread
