@@ -32,11 +32,17 @@ import plotly.express as px
 import dash_bootstrap_components as dbc
 from dash.dependencies import Input, Output
 import threading
+from queue import Queue, Empty
 from main import starte_fahrmodus
+from collections import deque
+
 
 stop_event = threading.Event()
 fahr_thread = None
+daten_queue = Queue()
 
+# Speicherung der letzten 100 Messwerte
+live_daten = deque(maxlen=100)
 
 '''Methode zum Einlesen der Messdaten aus der CSV-Datei und Erzeugen der Grafiken für die Dash-App'''
 
@@ -169,9 +175,10 @@ app.layout = html.Div(
         dcc.Dropdown(id='dropdown',
              options=[{'label': 'Geschwindigkeit', 'value': 'Geschwindigkeit'},
                 {'label': 'Lenkwinkel', 'value': 'Lenkwinkel'},
-                 {'label': 'Fahrtrichtung', 'value': 'Fahrtrichtung'},
-                 {'label': 'Abstand', 'value': 'Abstand'}],
-                 value='Geschwindigkeit'),
+                {'label': 'Fahrtrichtung', 'value': 'Fahrtrichtung'},
+                {'label': 'Abstand', 'value': 'Abstand'},
+                {"label": "Alle Live-Daten", "value": "Alle"}],
+                value='Alle'),
         dcc.Graph(id='line_plot'),
 
         dcc.Dropdown(id='Fahrmodus',
@@ -189,6 +196,12 @@ app.layout = html.Div(
         dcc.Button('Start', id='btn-nclicks-1', n_clicks=0),
         dcc.Button('Stop', id='btn-nclicks-2', n_clicks=0),
         html.Div(id='container-button-timestamp'),
+
+        dcc.Interval(
+            id="live-interval",
+            interval=500,
+            n_intervals=0
+        )
         
         
  
@@ -199,15 +212,71 @@ app.layout = html.Div(
 
 # Callback für die Grafikauswahl
 
-@app.callback(Output(component_id='line_plot', component_property='figure'),
-                Input(component_id='dropdown', component_property='value'))
+@app.callback(
+    Output("line_plot", "figure"),
 
-def graph_update(value_of_input_component):
-    print(value_of_input_component)
-    fig = px.line(df, x=df['Zeit'], y=df[value_of_input_component], 
-                  title=f"<b>Zeitliche Verlauf von {value_of_input_component}</b>")
+    Input("live-interval", "n_intervals"),
+    Input("dropdown", "value")
+)
+def graph_update(n, value_of_input_component):
+
+    # Neue Messwerte aus der Queue lesen
+    while True:
+        try:
+            messwert = daten_queue.get_nowait()
+            live_daten.append(messwert)
+
+        except Empty:
+            break
+
+    # Prüfen, ob Messwerte vorhanden sind
+    if not live_daten:
+        return px.line(title="Warte auf Messwerte...")
+
+    # DataFrame erstellen
+    df = pd.DataFrame(list(live_daten))
+
+    # Zeitspalte umwandeln
+    df["Zeit"] = pd.to_datetime(df["Zeit"])
+
+    # Alle Messwerte auswählen
+    if value_of_input_component == "Alle":
+
+        fig = px.line(
+            df,
+            x="Zeit",
+            y=[
+                "Geschwindigkeit",
+                "Fahrtrichtung",
+                "Lenkwinkel",
+                "Abstand"
+            ],
+            facet_row="variable",
+            title="Live-Verlauf aller Fahrdaten"
+        )
+
+        # Unterschiedliche Y-Achsen ermöglichen
+        fig.update_yaxes(matches=None)
+
+        fig.update_layout(height=900)
+
+    else:
+
+        # Einzelnen Messwert anzeigen
+        fig = px.line(
+            df,
+            x="Zeit",
+            y=value_of_input_component,
+            title=f"Live-Verlauf von {value_of_input_component}"
+        )
+
+    fig.update_layout(
+        title_x=0.5,
+        title_font_size=20,
+        xaxis_title="Zeit"
+    )
+
     return fig
-
 
 @app.callback(
     Output('container-button-timestamp', 'children'),
@@ -230,7 +299,7 @@ def displayClick(btn1, btn2, fahrmodus):
 
         fahr_thread = threading.Thread(
             target=starte_fahrmodus,
-            args=(int(fahrmodus), stop_event),
+            args=(int(fahrmodus), stop_event, daten_queue),
             daemon=True
         )
 

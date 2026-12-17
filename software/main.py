@@ -64,7 +64,7 @@ import threading
 
 
 from datetime import datetime
-from basecar import basecar
+from basecar import BaseCar
 from soniccar import SonicCar
 from sensorcar import SensorCar
 
@@ -89,7 +89,7 @@ SPALTEN = ["Zeit", "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
 
 '''Definition der Methode zur Speicherung der Daten für die Dash-App und Berechnung der KPIs'''
 
-def save_data(speed, direction, steering_angle, distance):
+def save_data(speed, direction, steering_angle, distance, daten_queue=None):
     '''
     Args:
         speed (int): The speed of the car
@@ -106,9 +106,22 @@ def save_data(speed, direction, steering_angle, distance):
     '''
     
     zeit = datetime.now()
+
+    messwert = {
+        "Zeit": zeit.isoformat(),
+        "Geschwindigkeit": speed,
+        "Fahrtrichtung": direction,
+        "Lenkwinkel": steering_angle,
+        "Abstand": distance
+    }
+
     with open(DATEINAME, mode="a", newline="", encoding="utf-8") as datei:
         writer = csv.writer(datei, delimiter=",")
         writer.writerow([zeit, speed, direction, steering_angle, distance])
+
+    # Messwerte zusätzlich direkt an Dash übertragen
+    if daten_queue is not None:
+        daten_queue.put(messwert)
 
     
 def calculate_data(start_time, end_time):
@@ -146,7 +159,7 @@ def calculate_data(start_time, end_time):
 
 #@click.command()
 #@click.option('--modus', '--m', type=int, default=None, help="Startet Test für Klasse direkt.")
-def starte_fahrmodus(modus, stop_event):
+def starte_fahrmodus(modus, stop_event, daten_queue=None):
     """Funtkion um den Fahrmodus auszuwählen und die entsprechenden Tests durchzuführen. 
     Die Funktion nimmt einen optionalen Parameter 'modus' entgegen, der den gewünschten Fahrmodus angibt. 
     Wenn kein Modus angegeben wird, wird der Benutzer zur Auswahl eines Modus aufgefordert. 
@@ -211,7 +224,7 @@ def starte_fahrmodus(modus, stop_event):
         print('Das Fahrzeug fährt für 3sek vorwärts, stoppt dann 1sek und fährt wieder 3sek rückwärts')
         print("Fahrmodus 1 gestartet")
 
-        car = basecar()
+        car = BaseCar()
 
         try:
             # 3 Sekunden vorwärts
@@ -239,7 +252,7 @@ def starte_fahrmodus(modus, stop_event):
     '''Definition von Modus 2: Kreisfahrt'''
     if modus == 2:
         print('Erste Hälfte.')
-        car = basecar()
+        car = BaseCar()
 
         try:
             print("Fährt 1 Sekunde geradeaus vorwärts")
@@ -324,12 +337,12 @@ def starte_fahrmodus(modus, stop_event):
                     error = 0
                     print (f"Distance: {distance} cm")
 
-                save_data(car.speed, car.direction, car.steering_angle, distance)
+                save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
                 distance = car.get_distance()                           # Update distance
             print(f"Distance: {distance} cm")
             car.stop()
 
-            save_data(car.speed, car.direction, car.steering_angle, distance)
+            save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
             end_time = time.time()
             print(f"end time: {end_time:.2f} seconds")
             elapsed_time = end_time - start_time
@@ -379,7 +392,7 @@ def starte_fahrmodus(modus, stop_event):
                     car.drive(135, -40)
                     time.sleep(3)
 
-                save_data(car.speed, car.direction, car.steering_angle, distance)
+                save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
                 
 
         except KeyboardInterrupt:
@@ -486,7 +499,7 @@ def starte_fahrmodus(modus, stop_event):
                     else:
                         counter = 0
                     distance = car.get_distance()
-                    save_data(car.speed, car.direction, car.steering_angle, distance)
+                    save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
         finally:
             car.stop()
             print("Fahrmodus 4 beendet")  
@@ -585,7 +598,7 @@ def starte_fahrmodus(modus, stop_event):
                     return
                 car.drive(speed=SPEED)
                 distance = car.get_distance()
-                save_data(car.speed, car.direction, car.steering_angle, distance)
+                save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
 
                 # Erkennung Ende der Linie
                 if sum(data) == 0: 
@@ -610,7 +623,7 @@ def starte_fahrmodus(modus, stop_event):
                             if stop_event.wait(0.1):
                                 return
                             distance = car.get_distance()
-                            save_data(car.speed, car.direction, car.steering_angle, distance)
+                            save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
                         rueckwaerts = False
                         car.stop()
                         if stop_event.wait(0.5):
@@ -726,7 +739,7 @@ def starte_fahrmodus(modus, stop_event):
                     return
                 car.drive(speed=SPEED)
                 distance = car.get_distance()
-                save_data(car.speed, car.direction, car.steering_angle, distance)
+                save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
 
                 # Erkennung Ende der Linie
                 if sum(data) == 0: 
@@ -750,7 +763,7 @@ def starte_fahrmodus(modus, stop_event):
                             if stop_event.wait(0.1):
                                 return
                             distance = car.get_distance()
-                            save_data(car.speed, car.direction, car.steering_angle, distance)
+                            save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
                             mittelwert = car.g_mittelwert()
                         rueckwaerts = False
                         car.stop()
@@ -780,7 +793,7 @@ def main(modus):
 
     stop_event = threading.Event()
 
-    starte_fahrmodus(modus, stop_event)
+    starte_fahrmodus(modus, stop_event, daten_queue=None)
 
 
 if __name__ == '__main__':

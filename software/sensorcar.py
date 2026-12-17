@@ -12,13 +12,10 @@ Anmerkung: Die Sensitivität der Infrarotsensoren kann durch das blaue Potentiom
 werden. Dies kann zur erheblichen Verbesserung der Ergebnisse führen.
 '''
 
-import time
 import json
 import os
-import numpy as np
-from basecar import basecar
 from soniccar import SonicCar
-from basisklassen import Ultrasonic, Infrared
+from basisklassen import Infrared
 
 pwd = os.path.join(os.path.dirname(__file__), "config.json")
 
@@ -39,7 +36,6 @@ def get_refvalues():
 class SensorCar(SonicCar):
     def __init__(self):
         super().__init__()
-        # self._sonic_car = SonicCar()        # Initialize the ultrasonic sensor
         self._infrared_sensor = Infrared()  # Initialize the infrared sensor
 
     @property 

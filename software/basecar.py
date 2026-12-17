@@ -1,14 +1,3 @@
-# Hier ist Martin
-
-# Hier ist Vinh
-# Hier ist Martin... dssdgsds
-# Karo Test
-# Hier ist Vinh nochmal...
-# ...
-print("Hello World!")
-print("Hello, Team!")
-print("Hello we need pause")
-
 '''
 Anforderungen:
     Properties:
@@ -49,7 +38,7 @@ SPEED_MAX = 100
 
 pwd = os.path.join(os.path.dirname(__file__), "config.json")
 
-class basecar:
+class BaseCar:
     def __init__(self): 
         '''
         BaseCar ist die Basisklasse für das Auto. Sie enthält die grundlegenden Eigenschaften und Methoden, die für die Steuerung des Autos erforderlich sind.
@@ -118,19 +107,6 @@ class basecar:
 
         print(f"aktueller Geschwindigkeit: {self._speed}")
 
-    '''alte Variante der speed-Property, die die Fahrtrichtung direkt steuert'''    
-#     if self._speed < 0:
-#             self.backwheels.backward()
-# #            print("Fahrtrichtung Rückwärts")
-#         elif self._speed > 0:
-#             self.backwheels.forward()
-# #            print("Fahrtrichtung Vorwärts")
-#         else:
-#             self.backwheels.stop()
-# #            print("Stillstand")
-
-        # self.backwheels.speed = abs(self._speed)
-
     @property
     def direction(self):
         if self._speed < 0:
@@ -185,26 +161,3 @@ class basecar:
         
         self._speed = 0
         self._backwheels.stop()
-
-'''alte Parameter für Tests Klasse basecar'''
-# car = basecar()
-# car.steering_angle = 50
-# time.sleep(5)
-# car.steering_angle = 20
-# time.sleep(5)
-# car.steering_angle = 150
-# time.sleep(5)
-# car.steering_angle = 90
-
-# car.speed = -30
-# car.direction
-# time.sleep(5)
-# car.speed = 50
-# car.direction
-# time.sleep(2)
-# car.stop()
-# car.direction
-
-# car.drive(90, 50)
-# time.sleep(5)
-# car.stop()
