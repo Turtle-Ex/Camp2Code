@@ -611,8 +611,9 @@ def starte_fahrmodus(modus, stop_event):
         # distance = 1
         distance = car._sonic_car.get_distance()
         
+
         try:
-            while True:
+             while stop_event.is_set() == False:
                 
                 data = car.get_infrared_values
                 print(data)
@@ -652,7 +653,8 @@ def starte_fahrmodus(modus, stop_event):
                     print("Fehler")
 
                 print(car.steering_angle)
-                time.sleep(0.1)
+                if stop_event.wait(0.1):
+                    return
                 car.drive(speed=SPEED)
                 distance = car._sonic_car.get_distance()
                 save_data(car.speed, car.direction, car.steering_angle, distance)
@@ -663,7 +665,8 @@ def starte_fahrmodus(modus, stop_event):
                     print(counter)
                     if counter >= 3:
                         car.stop()
-                        time.sleep(0.5)
+                        if stop_event.wait(0.5):
+                            return
 
                         while abs(car.g_mittelwert()) > 1:
                                                     
@@ -682,12 +685,14 @@ def starte_fahrmodus(modus, stop_event):
 
                             rueckwaerts = True
                             car.drive(speed=-SPEED)
-                            time.sleep(0.1)
+                            if stop_event.wait(0.1):
+                                return
                             distance = car._sonic_car.get_distance()
                             save_data(car.speed, car.direction, car.steering_angle, distance)
                         rueckwaerts = False
                         car.stop()
-                        time.sleep(0.5)
+                        if stop_event.wait(0.5):
+                            return
                         
                 else:
                     counter = 0 
@@ -788,13 +793,15 @@ def starte_fahrmodus(modus, stop_event):
                     error += 1
                     if error > 10:
                             car.stop()
-                            time.sleep(0.5)
+                            if stop_event.wait(0.5):
+                                return
                     print(f" Error-Count: {error}")
                 else:
                     error = 0
                     print (f"Distance: {distance} cm")
 
-                time.sleep(0.01)
+                if stop_event.wait(0.01):
+                    return
                 car.drive(speed=SPEED)
                 distance = car._sonic_car.get_distance()
                 save_data(car.speed, car.direction, car.steering_angle, distance)
@@ -805,7 +812,8 @@ def starte_fahrmodus(modus, stop_event):
                     print(counter)
                     if counter >= 3:
                         car.stop()
-                        time.sleep(0.5)
+                        if stop_event.wait(0.5):
+                             return
 
                         while abs(mittelwert) > 1:
                                                     
@@ -817,7 +825,8 @@ def starte_fahrmodus(modus, stop_event):
                                 print (f"Winkel rückwärts: {car.steering_angle}")
                             rueckwaerts = True
                             car.drive(speed=-SPEED)
-                            time.sleep(0.1)
+                            if stop_event.wait(0.1):
+                                return
                             distance = car._sonic_car.get_distance()
                             save_data(car.speed, car.direction, car.steering_angle, distance)
                             mittelwert = car.g_mittelwert()

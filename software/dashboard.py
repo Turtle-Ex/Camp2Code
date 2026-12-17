@@ -362,7 +362,7 @@ app.layout = html.Div(
                          {'label': 'Fahrmodus 4 - Erkundungstour', 'value': '4'},
                          {'label': 'Fahrmodus 5 - Linienverfolgung', 'value': '5'},
                          {'label': 'Fahrmodus 6 - Erweiterte Linienverfolgung', 'value': '6'},
-                         {'label': 'Erweiterte Linienverfolgung mit Hindernisserkennung', 'value': '7'}
+                         {'label': 'Fahrmodus 7 - Erweiterte Linienverfolgung mit Hindernisserkennung', 'value': '7'}
                          ],
                          value='1'),
         
