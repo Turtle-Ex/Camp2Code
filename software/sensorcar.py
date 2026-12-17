@@ -36,10 +36,10 @@ def get_refvalues():
     except:
         print("Keine geeignete Datei config.json gefunden!")
 
-class SensorCar(basecar):
+class SensorCar(SonicCar):
     def __init__(self):
         super().__init__()
-        self._sonic_car = SonicCar()        # Initialize the ultrasonic sensor
+        # self._sonic_car = SonicCar()        # Initialize the ultrasonic sensor
         self._infrared_sensor = Infrared()  # Initialize the infrared sensor
 
     @property 

@@ -77,23 +77,8 @@ WINKEL_MITTEL_RECHTS = 123.75
 WINKEL_MAX_RECHTS = 135
 WINKEL_GERADEAUS = 90
 
-# WINKEL_MAX_LINKS = 45
-# WINKEL_MITTEL_LINKS = 60
-# WINKEL_LEICHT_LINKS = 75
-# WINKEL_GERADEAUS = 90
-# WINKEL_LEICHT_RECHTS = 105
-# WINKEL_MITTEL_RECHTS = 120
-# WINKEL_MAX_RECHTS = 135
-
 distance = 0
 stop_event = threading.Event()
-
-# stop = False
-
-# def input_listener():
-#     global stop
-#     input("Drücke ENTER, um das Auto anzuhalten!\n")
-#     stop = True
 
 
 '''Definition der Datei für die Messdaten'''
@@ -101,10 +86,6 @@ stop_event = threading.Event()
 DATEINAME = "messdaten.csv"
 SPALTEN = ["Zeit", "Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
 
-# if not os.path.exists(DATEINAME):
-#     with open(DATEINAME, mode="w", newline="", encoding="utf-8") as datei:
-#         writer = csv.writer(datei, delimiter=",")
-#         writer.writerow(SPALTEN)
 
 '''Definition der Methode zur Speicherung der Daten für die Dash-App und Berechnung der KPIs'''
 
@@ -129,12 +110,6 @@ def save_data(speed, direction, steering_angle, distance):
         writer = csv.writer(datei, delimiter=",")
         writer.writerow([zeit, speed, direction, steering_angle, distance])
 
-
-
-    # with open("messdaten.csv", "a", newline="") as file:    
-    #     fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
-    #     writer = csv.DictWriter(file, fieldnames=fieldnames)
-    #     writer.writerow({"Geschwindigkeit": speed, "Fahrtrichtung": direction, "Lenkwinkel": steering_angle, "Abstand": distance})
     
 def calculate_data(start_time, end_time):
     '''
@@ -200,8 +175,6 @@ def starte_fahrmodus(modus, stop_event):
 
     '''Öffnet die Datei "messdaten.csv"'''
     
-
-    
     if not os.path.exists(DATEINAME):
         with open(DATEINAME, mode="w", newline="", encoding="utf-8") as datei:
             writer = csv.writer(datei, delimiter=",")
@@ -211,10 +184,6 @@ def starte_fahrmodus(modus, stop_event):
         with open(DATEINAME, mode="a", newline="", encoding="utf-8") as datei:
             writer = csv.writer(datei, delimiter=",")
 
-    # with open("messdaten.csv", "a", newline="") as file:    
-    #     fieldnames = ["Geschwindigkeit", "Fahrtrichtung", "Lenkwinkel", "Abstand"]
-    #     writer = csv.DictWriter(file, fieldnames=fieldnames)
-    #     writer.writeheader()
 
     '''Auswahlmenü für die Fahrmodus-Wahl'''
     if modus == None:
@@ -336,10 +305,6 @@ def starte_fahrmodus(modus, stop_event):
         start_time = time.time()
         print(f"start time: {start_time:.2f} seconds")
 
-        # car.get_distance()
-        # print (f"Distance: {car.get_distance()} cm")
-
-
         ### Versetz den der while-Schleife in eine Funktion, die aufgerufen wird, um die Vorwärtsfahrt zu starten.
         distance = car.get_distance()
         try:
@@ -398,13 +363,6 @@ def starte_fahrmodus(modus, stop_event):
                     random_speed = random.randint(20, 40)
                     car.drive(random_angle, random_speed)
                     print (f"Distance: {distance} cm")
-
-                    # time.sleep(0.5)
-                    
-                    # if car.get_distance() < 0:
-                    #     unit = "error"
-                    # else:
-                    #     unit = "cm"
 
                     error = 0
 
@@ -488,28 +446,12 @@ def starte_fahrmodus(modus, stop_event):
         car.drive(WINKEL_GERADEAUS, 20)  
         counter = 0
         # distance = 1
-        distance = car._sonic_car.get_distance()
+        distance = car.get_distance()
 
 
         try:
                 while stop_event.is_set() == False:
                     data = car.get_infrared_values
-                    # print(stop)
-                    # print(data)
-                    # print(f"aktueller Mittelwert {car.g_mittelwert()}")        
-
-                    # if -2 <= car.g_mittelwert() < -1:
-                    #     car.drive(steering_angle=WINKEL_MAX_LINKS)
-                    # elif -1 <= car.g_mittelwert() < 0:
-                    #     car.drive(steering_angle=WINKEL_LEICHT_LINKS)
-                    # elif car.g_mittelwert() == 0:
-                    #     car.drive(steering_angle=WINKEL_GERADEAUS)
-                    # elif 0 < car.g_mittelwert() <= 1 :
-                    #     car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
-                    # elif 1 < car.g_mittelwert() <= 2:
-                    #     car.drive(steering_angle=WINKEL_MAX_RECHTS)
-                    # else:
-                    #     print("Fehler")
 
                     mittelwert = car.g_mittelwert()
                     print(f"aktueller Mittelwert {mittelwert}")        
@@ -543,7 +485,7 @@ def starte_fahrmodus(modus, stop_event):
                             car.stop()
                     else:
                         counter = 0
-                    distance = car._sonic_car.get_distance()
+                    distance = car.get_distance()
                     save_data(car.speed, car.direction, car.steering_angle, distance)
         finally:
             car.stop()
@@ -609,7 +551,7 @@ def starte_fahrmodus(modus, stop_event):
         counter = 0
         rueckwaerts = False
         # distance = 1
-        distance = car._sonic_car.get_distance()
+        distance = car.get_distance()
         
 
         try:
@@ -617,20 +559,6 @@ def starte_fahrmodus(modus, stop_event):
                 
                 data = car.get_infrared_values
                 print(data)
-                # print(f"aktueller Mittelwert {car.g_mittelwert()}")        
-
-                # if -2 <= car.g_mittelwert() < -1:
-                #     car.drive(steering_angle=WINKEL_MAX_LINKS)
-                # elif -1 <= car.g_mittelwert() < 0:
-                #     car.drive(steering_angle=WINKEL_LEICHT_LINKS)
-                # elif car.g_mittelwert() == 0:
-                #     car.drive(steering_angle=WINKEL_GERADEAUS)
-                # elif 0 < car.g_mittelwert() <= 1 :
-                #     car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
-                # elif 1 < car.g_mittelwert() <= 2:
-                #     car.drive(steering_angle=WINKEL_MAX_RECHTS)
-                # else:
-                #     print("Fehler")
 
                 mittelwert = car.g_mittelwert()
                 print(f"aktueller Mittelwert {mittelwert}")        
@@ -656,7 +584,7 @@ def starte_fahrmodus(modus, stop_event):
                 if stop_event.wait(0.1):
                     return
                 car.drive(speed=SPEED)
-                distance = car._sonic_car.get_distance()
+                distance = car.get_distance()
                 save_data(car.speed, car.direction, car.steering_angle, distance)
 
                 # Erkennung Ende der Linie
@@ -669,12 +597,6 @@ def starte_fahrmodus(modus, stop_event):
                             return
 
                         while abs(car.g_mittelwert()) > 1:
-                                                    
-                            # if not rueckwaerts:
-                            #     if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
-                            #         car.drive(steering_angle=WINKEL_MAX_RECHTS)
-                            #     elif car.steering_angle == WINKEL_MAX_RECHTS or car.steering_angle == WINKEL_LEICHT_RECHTS:
-                            #         car.drive(steering_angle=WINKEL_MAX_LINKS)  
 
                             if not rueckwaerts:
                                 if car.steering_angle == WINKEL_MAX_LINKS or car.steering_angle == WINKEL_MITTEL_LINKS or car.steering_angle == WINKEL_LEICHT_LINKS:
@@ -687,7 +609,7 @@ def starte_fahrmodus(modus, stop_event):
                             car.drive(speed=-SPEED)
                             if stop_event.wait(0.1):
                                 return
-                            distance = car._sonic_car.get_distance()
+                            distance = car.get_distance()
                             save_data(car.speed, car.direction, car.steering_angle, distance)
                         rueckwaerts = False
                         car.stop()
@@ -761,7 +683,7 @@ def starte_fahrmodus(modus, stop_event):
         counter = 0
         rueckwaerts = False
         # distance = 1
-        distance = car._sonic_car.get_distance()
+        distance = car.get_distance()
         print(f"Distance: {distance} cm")
 
         try:
@@ -803,7 +725,7 @@ def starte_fahrmodus(modus, stop_event):
                 if stop_event.wait(0.01):
                     return
                 car.drive(speed=SPEED)
-                distance = car._sonic_car.get_distance()
+                distance = car.get_distance()
                 save_data(car.speed, car.direction, car.steering_angle, distance)
 
                 # Erkennung Ende der Linie
@@ -827,7 +749,7 @@ def starte_fahrmodus(modus, stop_event):
                             car.drive(speed=-SPEED)
                             if stop_event.wait(0.1):
                                 return
-                            distance = car._sonic_car.get_distance()
+                            distance = car.get_distance()
                             save_data(car.speed, car.direction, car.steering_angle, distance)
                             mittelwert = car.g_mittelwert()
                         rueckwaerts = False
