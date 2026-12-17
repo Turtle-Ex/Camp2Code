@@ -223,6 +223,8 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
         print("Fahrmodus 1 gestartet")
 
         car = SensorCar()
+        start_time = time.time()
+        print(f"start time: {start_time:.2f} seconds")
 
         try:
             # 3 Sekunden vorwärts
@@ -249,12 +251,17 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
         finally:
             car.stop()
             save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
+            end_time = time.time()
+            print(f"end time: {end_time:.2f} seconds")
+            print(calculate_data(start_time, end_time))       
             print("Fahrmodus 1 beendet")
 
     '''Definition von Modus 2: Kreisfahrt'''
     if modus == 2:
         print('Erste Hälfte.')
         car = SensorCar()
+        start_time = time.time()
+        print(f"start time: {start_time:.2f} seconds")
 
         try:
             print("Fährt 1 Sekunde geradeaus vorwärts")
@@ -328,6 +335,9 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
         finally:
             car.stop()
             save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
+            end_time = time.time()
+            print(f"end time: {end_time:.2f} seconds")
+            print(calculate_data(start_time, end_time))       
             print("Fahrmodus 2 beendet")
         
 
