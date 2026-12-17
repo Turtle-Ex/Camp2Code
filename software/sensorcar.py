@@ -58,21 +58,41 @@ class SensorCar(SonicCar):
 # car.test()
     
     def g_mittelwert(self):
-        g_mittelwert = 100.0
-        sum = 0
-        sum_wert = 0
+        ############## Originale Codes vom Team ##############
+        # g_mittelwert = 100.0
+        # sum = 0
+        # sum_wert = 0
+        # for i in range(len(ir)):
+        #     sum += self.get_infrared_values[i]*ir[i]
+        #     sum_wert += self.get_infrared_values[i]
+        # if sum_wert != 0:
+        #     # print(f"Summe: {sum}")
+        #     # print(f"Sum-Wert: {sum_wert}")
+        #     g_mittelwert = sum / sum_wert
+        # else:
+        #     # print("Wo bin ich?")
+        #     pass
+        #     # return None
+        # return float(g_mittelwert)
+
+        ################################################################## Originale Codes vom Team ##############
+
+        ############## Verbesserungsvorschlag von CoPilot ##############
+        werte = self.get_infrared_values
+
+        summe = 0
+        summe_werte = 0
+
         for i in range(len(ir)):
-            sum += self.get_infrared_values[i]*ir[i]
-            sum_wert += self.get_infrared_values[i]
-        if sum_wert != 0:
-            # print(f"Summe: {sum}")
-            # print(f"Sum-Wert: {sum_wert}")
-            g_mittelwert = sum / sum_wert
-        else:
-            # print("Wo bin ich?")
-            pass
-            # return None
-        return float(g_mittelwert)
+            summe += werte[i] * ir[i]
+            summe_werte += werte[i]
+
+        if summe_werte == 0:
+            return None
+
+        return summe / summe_werte
+        ################################################################## Verbesserungsvorschlag von CoPilot ##############
+
 
     # print(g_mittelwert())
 # referenz = car.cali_references()
