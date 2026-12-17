@@ -64,8 +64,6 @@ import threading
 
 
 from datetime import datetime
-from basecar import BaseCar
-from soniccar import SonicCar
 from sensorcar import SensorCar
 
 '''Setzen der Konstanten für die Lenkwinkel und Abstand'''
@@ -224,97 +222,119 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
         print('Das Fahrzeug fährt für 3sek vorwärts, stoppt dann 1sek und fährt wieder 3sek rückwärts')
         print("Fahrmodus 1 gestartet")
 
-        car = BaseCar()
+        car = SensorCar()
 
         try:
             # 3 Sekunden vorwärts
             car.drive(90, 40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
 
             if stop_event.wait(3):
                 return
 
             # 1 Sekunde stoppen
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
 
             if stop_event.wait(1):
                 return
 
             # 3 Sekunden rückwärts
             car.drive(90, -40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
 
             if stop_event.wait(3):
                 return
 
         finally:
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             print("Fahrmodus 1 beendet")
 
     '''Definition von Modus 2: Kreisfahrt'''
     if modus == 2:
         print('Erste Hälfte.')
-        car = BaseCar()
+        car = SensorCar()
 
         try:
             print("Fährt 1 Sekunde geradeaus vorwärts")
             car.drive(90, 40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             
             if stop_event.wait(1):
                 return
             
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
     
             print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Uhrzeigersinn")
             car.drive(135, 40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             if stop_event.wait(8):
                 return
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             
             print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
             car.drive(speed=-40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             if stop_event.wait(8):
                 return
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             
             print("Fährt 1 Sekunde geradeaus rückwärts")
             car.drive(90, -40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             if stop_event.wait(1):
                 return
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
         
             print('Zweite Hälfte.')
 
             print("Fährt 1 Sekunde geradeaus vorwärts")
             car.drive(90, 40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             if stop_event.wait(1):
                 return
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             
             print("Fährt vorwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
             car.drive(45, 40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             if stop_event.wait(8):
                 return
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             
             print("Fährt rückwärts 8 Sekunden mit maximalem Lenkwinkel im Gegenuhrzeigersinn")
             car.drive(speed=-40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             if stop_event.wait(8):
                 return
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
 
             print("Fährt 1 Sekunde geradeaus rückwärts")
             car.drive(90, -40)
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             if stop_event.wait(1):
                 return
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
+        
         finally:
             car.stop()
+            save_data(car.speed, car.direction, car.steering_angle, car.get_distance(), daten_queue)
             print("Fahrmodus 2 beendet")
         
 
     '''Definition von Fahrmodus 3: Fahrzeug fährt vorwärts bis Hindernis und stoppt'''
     if modus == 3:
         print('Vorwärtsfahrt bis Hindernis')
-        car = SonicCar()
+        car = SensorCar()
         start_time = time.time()
         print(f"start time: {start_time:.2f} seconds")
 
@@ -359,7 +379,7 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
     und weicht Hindernissen durch Rückwärtfahren aus'''
     if modus == 4:
         print('Erkundungstour:')
-        car = SonicCar()
+        car = SensorCar()
         start_time = time.time()
         print(f"start time: {start_time:.2f} seconds")
         

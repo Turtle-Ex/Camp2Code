@@ -1,5 +1,10 @@
 # Changelog
 
+## 17.12.2026
+- Livedaten Dashboard
+- Daten speichern in Fahrmodus 1 und 2
+- Code aufräumen
+
 ## 16.12.2026
 - Fahrmodus 7
 - Fahrmodi Auswahl über Dashboard 1-4
