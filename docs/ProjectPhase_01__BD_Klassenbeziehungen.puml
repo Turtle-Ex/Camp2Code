@@ -1,0 +1,123 @@
+@startuml ProjectPhase_01__BD_Klassenbeziehungen
+title 
+    Diagramm der Klassenbeziehungen
+    Team Tiguan - PiCar
+endtitle
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam linetype ortho
+skinparam classBackgroundColor #222222
+skinparam classBorderColor #555555
+skinparam classFontColor white
+skinparam classAttributeFontColor white
+skinparam ArrowColor #555555
+
+top to bottom direction
+
+' =====================================
+' Basisklasse
+' =====================================
+
+
+
+class BaseCar {
+    - _frontwheels : FrontWheels
+    - _backwheels : BackWheels
+    --
+    + steering_angle : int
+    + speed : int
+    + direction : int
+    --
+    + __init__()
+    + drive(steering_angle, speed)
+    + stop()
+}
+
+' =====================================
+' SonicCar
+' =====================================
+
+class SonicCar {
+    - _ultrasonic_sensor : Ultrasonic
+    --
+    + __init__()
+    + get_distance()
+}
+
+' =====================================
+' SensorCar
+' =====================================
+
+class SensorCar {
+    - _infrared_sensor : Infrared
+    --
+    + __init__()
+    + get_infrared_values
+    + get_refvalues
+    + g_mittelwert()
+}
+
+' =====================================
+' Hardwareklassen
+' =====================================
+
+class FrontWheels {
+    --
+    + turn(angle)
+    + get_angles()
+}
+
+class BackWheels {
+    --
+    + forward()
+    + backward()
+    + stop()
+}
+
+class Ultrasonic {
+    --
+    + distance()
+}
+
+class Infrared {
+    --
+    + read_analog()
+    + read_digital()
+}
+
+' =====================================
+' Vererbung
+' =====================================
+
+BaseCar <|-- SonicCar
+SonicCar <|-- SensorCar
+
+' =====================================
+' Komposition
+' =====================================
+
+BaseCar *-- FrontWheels : _frontwheels
+BaseCar *-- BackWheels : _backwheels
+
+SonicCar *-- Ultrasonic : _ultrasonic_sensor
+
+SensorCar *-- Infrared : _infrared_sensor
+
+
+
+
+
+right footer: <font color=#141F5D>VOLKSWAGEN AG - Public
+
+
+legend left
+◁─── : Vererbung (IS-A)
+◆─── : Komposition (HAS-A)
+<b> Author:</b> Team Tiguan
+<b> Applied for:</b> Camp2Code Gen 12 - 2026-2027
+<b> File:</b><i> ProjectPhase_01__BD_Klassenbeziehungen_v01E_20261216</i>
+endlegend
+
+@enduml
