@@ -1,0 +1,72 @@
+@startuml ProjectPhase_01__BD_SteuerungDesDatenflusses
+title 
+    Diagramm der Steuerung, Datenfluss und Abhängikeiten
+    Team Tiguan - PiCar
+endtitle
+
+left to right direction
+'skinparam backgroundColor white
+skinparam shadowing false
+skinparam roundcorner 12
+'skinparam defaultFontName Arial
+skinparam ArrowThickness 2
+skinparam linetype ortho
+
+skinparam rectangle {
+    BorderColor #24364B
+    FontColor #172B4D
+}
+actor Nutzer as User #red
+'rectangle "Nutzer" as User #DCEBFF
+rectangle "Dashboard\n(Plotly Dash)" as Dash #DCEBFF
+rectangle "Fahr-Thread" as Thread #DCEBFF
+rectangle "main\nstarte_fahrmodus()" as Main #DCEBFF
+
+rectangle "Fahrmodi 1–7\n\n1  Vorwärts / rückwärts\n2  Kreisfahrt\n3  Fahrt bis Hindernis\n4  Erkundungstour\n5  Linienverfolgung\n6  Erweiterte Linienverfolgung\n7  Linienverfolgung mit Hinderniserkennung" as Modi #DCEBFF
+
+rectangle "SensorCar\nInfrarot / Linienerkennung" as Sensor #E9DDFF
+rectangle "SonicCar\nUltraschall / Abstand" as Sonic #E9DDFF
+rectangle "BaseCar\nAntrieb / Lenkung" as Base #E9DDFF
+
+rectangle "Daten-Queue" as Queue #E2F5DF
+database "messdaten.csv" as Mess #E2F5DF
+database "fahrdaten.csv" as Fahr #E2F5DF
+
+' Steuerung
+User -[#1743B3]----> Dash : Modus / Start / Stopp
+Dash -[#1743B3]----> Thread : Thread starten / Stoppsignal
+Thread -[#1743B3]-----> Main : starte_fahrmodus()
+Main -[#1743B3]----> Modi : Modus ausführen
+Modi -[#1743B3]---> Sensor : drive() / stop()
+
+' Sensordaten und Fahrzeugzustand
+Sensor -[#19803B]------> Modi : Sensorwerte / Fahrzustand
+
+' Datenfluss
+Main -[#19803B]-> Queue : save_data()
+Queue -[#19803B]-> Dash : Live-Messwerte
+
+Main -[#19803B]-> Mess : Messdaten speichern
+Mess -[#19803B]-> Dash : Messverläufe
+
+Main -[#19803B]-> Fahr : Kennzahlen speichern
+Fahr -[#19803B]-> Dash : KPIs
+
+' Vererbung
+Sensor -[#8234B5]-|> Sonic
+Sonic -[#8234B5]-|> Base
+
+
+right footer: <font color=#141F5D>VOLKSWAGEN AG - Public
+
+
+legend left
+|= Farbe |= Bedeutung |
+|<#1743B3> Blau | Steuerung |
+|<#19803B> Grün | Datenfluss |
+|<#8234B5> Violett | Vererbung |
+<b> Author:</b> Team Tiguan
+<b> Applied for:</b> Camp2Code Gen 12 - 2026-2027
+<b> File:</b><i> ProjectPhase_01__BD_SteuerungDesDatenflusses_v01E_20261218</i>
+endlegend
+@enduml
