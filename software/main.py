@@ -487,57 +487,60 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
         stop = False
         print(stop)
 
-        car.drive(WINKEL_GERADEAUS, 20)  
+        car.drive(WINKEL_GERADEAUS, 25)  
         counter = 0
         # distance = 1
         distance = car.get_distance()
 
 
         try:
-                while stop_event.is_set() == False:
-                    data = car.get_infrared_values
+            while stop_event.is_set() == False:
+                data = car.get_infrared_values
 
-                    mittelwert = car.g_mittelwert()
-                    print(f"aktueller Mittelwert {mittelwert}")        
+                mittelwert = car.g_mittelwert()
+                print(f"aktueller Mittelwert {mittelwert}")        
 
-                    if mittelwert == None:        
-                        print("Invalid")
-                        continue
-                    elif mittelwert == -2:
-                        car.drive(steering_angle=WINKEL_MAX_LINKS)
-                    elif -2 < mittelwert <=-1:
-                        car.drive(steering_angle=WINKEL_MITTEL_LINKS)
-                    elif -1 < mittelwert <-0.3:
-                        car.drive(steering_angle=WINKEL_LEICHT_LINKS)
-                    elif -0.3 <= mittelwert <= 0.3:
-                        car.drive(steering_angle=WINKEL_GERADEAUS)
-                    elif 0.3 < mittelwert <= 1 :
-                        car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
-                    elif 1 < mittelwert < 2:
-                        car.drive(steering_angle=WINKEL_MITTEL_RECHTS)
-                    elif mittelwert == 2:
-                        car.drive(steering_angle=WINKEL_MAX_RECHTS)
-                    else:
-                        print("Fehler")
+                # if mittelwert == None:        
+                #     print("Invalid")
+                #     # car.stop()      # Test car.stop()
+                #     continue
+                # elif mittelwert == -2:
+                if mittelwert == -2:
+                    car.drive(steering_angle=WINKEL_MAX_LINKS)
+                elif -2 < mittelwert <=-1:
+                    car.drive(steering_angle=WINKEL_MITTEL_LINKS)
+                elif -1 < mittelwert <-0.3:
+                    car.drive(steering_angle=WINKEL_LEICHT_LINKS)
+                elif -0.3 <= mittelwert <= 0.3:
+                    car.drive(steering_angle=WINKEL_GERADEAUS)
+                elif 0.3 < mittelwert <= 1 :
+                    car.drive(steering_angle=WINKEL_LEICHT_RECHTS)
+                elif 1 < mittelwert < 2:
+                    car.drive(steering_angle=WINKEL_MITTEL_RECHTS)
+                elif mittelwert == 2:
+                    car.drive(steering_angle=WINKEL_MAX_RECHTS)
+                else:
+                    print("Fehler")
 
-                    print(car.steering_angle)
-                    if stop_event.wait(1):
-                        return
-                    # Erkennung Ende der Linie
-                    if sum(data) == 0: 
-                        counter += 1
-                        if counter >= 5:
-                            stop = True
-                            print(stop)
-                            car.stop()
-                            break
-                    else:
-                        counter = 0
-                    distance = car.get_distance()
-                    save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
+                print(car.steering_angle)
+                if stop_event.wait(0.1):
+                    return
+                # Erkennung Ende der Linie
+                if sum(data) == 0: 
+                    counter += 1
+                    if counter >= 5:
+                        stop = True
+                        print(stop)
+                        car.stop()
+                        break
+                else:
+                    counter = 0
+                distance = car.get_distance()
+                save_data(car.speed, car.direction, car.steering_angle, distance, daten_queue)
         finally:
             car.stop()
-            print("Fahrmodus 4 beendet")  
+            car.steering_angle = 90
+            print("Fahrmodus 5 beendet")  
             
 
         end_time = time.time()
@@ -614,6 +617,7 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
                 
                 if mittelwert == None:        
                     print("Invalid")
+                    # car.stop()      # Test car.stop()
                     continue
                 elif mittelwert == -2:
                     car.drive(steering_angle=WINKEL_MAX_LINKS)
@@ -729,7 +733,7 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
 
         
 
-        SPEED = 20
+        SPEED = 25
 
         car.drive(WINKEL_GERADEAUS, SPEED)  
         counter = 0
@@ -746,7 +750,11 @@ def starte_fahrmodus(modus, stop_event, daten_queue=None):
                 mittelwert = car.g_mittelwert()
                 print(f"aktueller Mittelwert {mittelwert}")        
 
-                if mittelwert == -2:
+                if mittelwert == None:        
+                    print("Invalid")
+                    # car.stop()      # Test car.stop()
+                    continue
+                elif mittelwert == -2:
                     car.drive(steering_angle=WINKEL_MAX_LINKS)
                 elif -2 < mittelwert <=-1:
                     car.drive(steering_angle=WINKEL_MITTEL_LINKS)

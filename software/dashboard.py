@@ -35,6 +35,7 @@ import threading
 from queue import Queue, Empty
 from main import starte_fahrmodus
 from collections import deque
+import os
 
 
 stop_event = threading.Event()
@@ -70,9 +71,41 @@ def generate_figure(dataframe, y):
 
 '''Daten einlesen und KPIs berechnen'''
 
-df = pd.read_csv("messdaten.csv")
-df_filtered = df[df["Abstand"]>0]
-df2 = pd.read_csv("fahrdaten.csv")
+# Existenzprüfung der Messdaten
+if os.path.exists("messdaten.csv"):
+    df = pd.read_csv("messdaten.csv")
+else:
+    print("messdaten.csv nicht gefunden.")
+    df = pd.DataFrame(columns=[
+        "Zeit",
+        "Geschwindigkeit",
+        "Fahrtrichtung",
+        "Lenkwinkel",
+        "Abstand"
+    ])
+
+# Existenzprüfung der Fahrdaten
+if os.path.exists("fahrdaten.csv"):
+    df2 = pd.read_csv("fahrdaten.csv")
+else:
+    print("fahrdaten.csv nicht gefunden.")
+    df2 = pd.DataFrame(columns=[
+        "min_speed",
+        "max_speed",
+        "mean_speed",
+        "driving_distance",
+        "driving_time"
+    ])
+
+# Messdaten filtern
+df_filtered = df[df["Abstand"] > 0]
+
+
+
+
+# df = pd.read_csv("messdaten.csv")
+# df_filtered = df[df["Abstand"]>0]
+# df2 = pd.read_csv("fahrdaten.csv")
 
 min_speed = df2["min_speed"].item()
 max_speed = df2["max_speed"].item()
